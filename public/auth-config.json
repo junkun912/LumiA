@@ -1,0 +1,9 @@
+{
+  "issuer": "https://auth.tsukougi-ict.net",
+  "clientId": "careerlink-web",
+  "redirectUri": "https://careerlink.tsukougi-ict.net/auth/callback",
+  "logoutUri": "https://careerlink.tsukougi-ict.net/",
+  "scope": "openid profile email roles careerlink:access",
+  "apiUrl": "https://vooto4s49f.execute-api.ap-northeast-1.amazonaws.com/me",
+  "allowLocalDevelopment": false
+}
