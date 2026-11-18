@@ -1,8 +1,8 @@
 {
   "issuer": "https://auth.tsukougi-ict.net",
-  "clientId": "lumia-web",
-  "redirectUri": "https://lumia.tsukougi-ict.net/auth/callback",
-  "logoutUri": "https://lumia.tsukougi-ict.net/",
+  "clientId": "lumia-develop",
+  "redirectUri": "https://develop.d15n8elbujilmm.amplifyapp.com/auth/callback",
+  "logoutUri": "https://develop.d15n8elbujilmm.amplifyapp.com/",
   "scope": "openid profile email roles lumia:access",
   "apiUrl": "https://YOUR-REGISTERED-LUMIA-API/me",
   "allowLocalDevelopment": false
