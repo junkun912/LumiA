@@ -4,6 +4,6 @@
   "redirectUri": "https://develop.d15n8elbujilmm.amplifyapp.com/auth/callback",
   "logoutUri": "https://develop.d15n8elbujilmm.amplifyapp.com/",
   "scope": "openid profile email roles lumia:access",
-  "apiUrl": "https://YOUR-REGISTERED-LUMIA-API/me",
+  "apiUrl": "https://u0rt3tzm3e.execute-api.ap-northeast-1.amazonaws.com/me",
   "allowLocalDevelopment": false
 }
