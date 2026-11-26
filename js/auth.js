@@ -1,442 +1,487 @@
-/*
-==================================================
-LumiA
-ファイル名：auth.js
-バージョン：2.1
-
-【ファイル概要】
-LumiAのユーザー認証を管理する。
-
-【主な役割】
-・Amazon Cognito初期化
-・ログイン処理
-・ログアウト処理
-・ログイン状態の確認
-・ユーザー情報の取得
-・アクセストークンの取得
-・認証エラーの分類
-・認証状態の適切な管理
-
-【使用ライブラリ】
-AWS Amplify Auth v6
-
-【関連ファイル】
-・js/config.js
-・js/login.js
-・js/api.js
-
-【セキュリティ】
-・Client Secretは使用しない。
-・認証情報はAmplifyに管理させる。
-・パスワードやアクセストークンをログに出力しない。
-・ユーザー権限の最終判断はサーバー側で行う。
-・未認証とシステムエラーを区別する。
-
-==================================================
-*/
-
-"use strict";
-
-import { Amplify } from "aws-amplify";
-
-import {
-  signIn,
-  signOut,
-  getCurrentUser,
-  fetchAuthSession,
-} from "aws-amplify/auth";
-
-import { LUMIA_CONFIG } from "./config.js";
-
-// ==================================================
-// 1. 認証エラークラス
-// ==================================================
-
 /**
- * 認証処理で発生したエラーを統一して扱う。
+ * LumiA 学校共通認証（OIDC）
  *
- * code:
- * AUTH_CONFIG_ERROR      認証設定エラー
- * AUTH_REQUIRED          未認証
- * AUTH_SESSION_FAILED    認証セッション取得失敗
- * AUTH_OPERATION_FAILED  認証操作失敗
+ * 学校提供の認証サンプルを、LumiA の vanilla JS + Vite 構成向けに移植。
+ *
+ * ・Authorization Code Flow + PKCE
+ * ・access token / profile はメモリ内のみ
+ * ・sessionStorage は OIDC の一時的な state 管理にのみ使用
+ * ・既存 api.js との互換性のため getAccessToken / LumiaAuthError を提供
  */
-export class LumiaAuthError extends Error {
-  constructor(message, code = "AUTH_OPERATION_FAILED", cause = null) {
-    super(message);
 
+import { UserManager, WebStorageStateStore } from "oidc-client-ts";
+import { createRemoteJWKSet, jwtVerify } from "jose";
+
+/* =========================================
+   エラークラス
+========================================= */
+
+export class LumiaAuthError extends Error {
+  constructor(message, code = "AUTH_OPERATION_FAILED", options = {}) {
+    super(message, options);
     this.name = "LumiaAuthError";
     this.code = code;
+  }
+}
 
-    if (cause) {
-      this.cause = cause;
+/* =========================================
+   メモリストレージ
+========================================= */
+
+class MemoryStorage {
+  #items = new Map();
+
+  get length() {
+    return this.#items.size;
+  }
+
+  key(index) {
+    return [...this.#items.keys()][index] ?? null;
+  }
+
+  getItem(key) {
+    return this.#items.get(key) ?? null;
+  }
+
+  setItem(key, value) {
+    this.#items.set(key, value);
+  }
+
+  removeItem(key) {
+    this.#items.delete(key);
+  }
+}
+
+/* =========================================
+   認証状態
+========================================= */
+
+let manager;
+let authConfig;
+let currentProfile;
+let currentAccessToken;
+let initializationPromise;
+
+/* =========================================
+   URL判定
+========================================= */
+
+const isLocalUrl = (value) => {
+  try {
+    return ["localhost", "127.0.0.1"].includes(new URL(value).hostname);
+  } catch {
+    return false;
+  }
+};
+
+/* =========================================
+   認証設定の検証
+========================================= */
+
+function validateAuthConfig(config) {
+  if (!config || typeof config !== "object") {
+    throw new LumiaAuthError("認証設定の形式が正しくありません。", "CONFIG");
+  }
+
+  let issuerUrl;
+  let redirectUrl;
+  let logoutUrl;
+
+  try {
+    issuerUrl = new URL(config.issuer);
+    redirectUrl = new URL(config.redirectUri);
+    logoutUrl = new URL(config.logoutUri);
+  } catch {
+    throw new LumiaAuthError("認証設定のURLが正しくありません。", "CONFIG");
+  }
+
+  if (issuerUrl.origin !== config.issuer) {
+    throw new LumiaAuthError(
+      "issuer は末尾スラッシュなしの origin を指定してください。",
+      "CONFIG",
+    );
+  }
+
+  const urls = [
+    config.issuer,
+    config.redirectUri,
+    config.logoutUri,
+    config.apiUrl,
+  ];
+
+  for (const value of urls) {
+    const isHttps = typeof value === "string" && value.startsWith("https://");
+
+    const localAllowed =
+      config.allowLocalDevelopment === true &&
+      isLocalUrl(value) &&
+      isLocalUrl(window.location.href);
+
+    if (!isHttps && !localAllowed) {
+      throw new LumiaAuthError("認証関連URLには HTTPS が必要です。", "CONFIG");
     }
   }
-}
 
-// ==================================================
-// 2. Cognito初期化
-// ==================================================
-
-let isInitialized = false;
-
-/**
- * Cognitoとの接続を初期化する。
- *
- * 初期化は一度だけ実行する。
- *
- * @returns {void}
- */
-export function initializeAuth() {
-  if (isInitialized) {
-    return;
-  }
-
-  const cognitoConfig = LUMIA_CONFIG?.cognito;
-
-  const region = cognitoConfig?.region;
-  const userPoolId = cognitoConfig?.userPoolId;
-  const userPoolClientId = cognitoConfig?.userPoolClientId;
-
-  // Cognito設定の確認
-  if (!region || !userPoolId || !userPoolClientId) {
+  if (
+    redirectUrl.origin !== window.location.origin ||
+    logoutUrl.origin !== window.location.origin
+  ) {
     throw new LumiaAuthError(
-      "Cognitoの接続設定が不足しています。",
-      "AUTH_CONFIG_ERROR",
+      "redirectUri / logoutUri が現在のサイトと一致しません。",
+      "CONFIG",
     );
   }
 
-  // User Pool IDとリージョンの整合性確認
-  if (!userPoolId.startsWith(`${region}_`)) {
+  if (
+    !config.clientId ||
+    !config.scope?.split(/\s+/).includes("openid") ||
+    !config.apiUrl
+  ) {
     throw new LumiaAuthError(
-      "Cognitoのリージョン設定が正しくありません。",
-      "AUTH_CONFIG_ERROR",
-    );
-  }
-
-  try {
-    Amplify.configure({
-      Auth: {
-        Cognito: {
-          userPoolId,
-          userPoolClientId,
-        },
-      },
-    });
-
-    isInitialized = true;
-  } catch (error) {
-    console.error(
-      "LumiA: Cognitoの初期化に失敗しました。",
-      error?.name || "UnknownError",
-    );
-
-    throw new LumiaAuthError(
-      "Cognitoの初期化に失敗しました。",
-      "AUTH_CONFIG_ERROR",
-      error,
+      "認証設定に不足している項目があります。",
+      "CONFIG",
     );
   }
 }
 
-// ==================================================
-// 3. 未認証状態の判定
-// ==================================================
+/* =========================================
+   認証設定の読み込み
+========================================= */
 
-/**
- * Amplifyのエラーから未認証状態を判定する。
- *
- * 未ログインと通信障害などを区別するため、
- * 未認証を示す既知のエラーだけを対象にする。
- *
- * @param {Error} error 発生したエラー
- * @returns {boolean} 未認証の場合true
- */
-function isUnauthenticatedError(error) {
-  const errorName = error?.name;
+async function loadAuthConfig() {
+  const response = await fetch("/auth-config.json", {
+    cache: "no-store",
+  });
 
-  return ["UserUnAuthenticatedException", "UnauthenticatedException"].includes(
-    errorName,
-  );
+  if (!response.ok) {
+    throw new LumiaAuthError("認証設定を読み込めませんでした。", "CONFIG");
+  }
+
+  const config = await response.json();
+
+  validateAuthConfig(config);
+
+  return config;
 }
 
-// ==================================================
-// 4. 認証エラーの共通生成
-// ==================================================
+/* =========================================
+   メモリ内の認証情報をクリア
+========================================= */
 
-/**
- * 認証エラーを統一して生成する。
- *
- * 既にLumiaAuthErrorの場合は、
- * 元のエラーコードを維持する。
- *
- * @param {Error} error 発生したエラー
- * @param {string} message 表示用メッセージ
- * @param {string} code エラーコード
- * @returns {LumiaAuthError}
- */
-function normalizeAuthError(
-  error,
-  message = "認証処理に失敗しました。",
-  code = "AUTH_OPERATION_FAILED",
-) {
-  if (error instanceof LumiaAuthError) {
-    return error;
-  }
-
-  return new LumiaAuthError(message, code, error);
+function clearInMemorySession() {
+  currentAccessToken = undefined;
+  currentProfile = undefined;
 }
 
-// ==================================================
-// 5. ログイン
-// ==================================================
+/* =========================================
+   認証コールバック処理
+========================================= */
 
-/**
- * Cognitoでログインする。
- *
- * @param {string} username ユーザー名またはメールアドレス
- * @param {string} password パスワード
- * @returns {Promise<object>} 認証結果
- */
-export async function login(username, password) {
-  const normalizedUsername = String(username || "").trim();
+async function processCallback() {
+  const callbackPath = new URL(authConfig.redirectUri).pathname;
 
-  if (!normalizedUsername || !password) {
-    throw new LumiaAuthError(
-      "ユーザー名とパスワードを入力してください。",
-      "AUTH_REQUIRED",
-    );
+  const isCallback =
+    window.location.pathname === callbackPath &&
+    (window.location.search.includes("code=") ||
+      window.location.search.includes("error="));
+
+  if (!isCallback) {
+    return null;
   }
-
-  initializeAuth();
-
-  let result;
-
-  // Cognitoログイン
-  try {
-    result = await signIn({
-      username: normalizedUsername,
-      password,
-    });
-  } catch (error) {
-    // Cognitoのエラー名をlogin.js側で判定できるよう、
-    // 元のエラーを維持する。
-    console.error(
-      "LumiA: Cognitoログインに失敗しました。",
-      error?.name || "UnknownError",
-    );
-
-    throw error;
-  }
-
-  // 初回パスワード変更などの追加認証が必要な場合
-  if (!result.isSignedIn) {
-    return {
-      success: false,
-      nextStep: result.nextStep,
-    };
-  }
-
-  // ログイン成功後のユーザー情報取得
-  try {
-    const user = await getCurrentUser();
-
-    return {
-      success: true,
-      user,
-      nextStep: result.nextStep,
-    };
-  } catch (error) {
-    console.error(
-      "LumiA: ログイン後のユーザー情報取得に失敗しました。",
-      error?.name || "UnknownError",
-    );
-
-    throw normalizeAuthError(
-      error,
-      "ログイン後のユーザー情報を取得できませんでした。",
-      "AUTH_SESSION_FAILED",
-    );
-  }
-}
-
-// ==================================================
-// 6. ログアウト
-// ==================================================
-
-/**
- * Cognitoからログアウトする。
- *
- * @returns {Promise<boolean>} 成功時true
- */
-export async function logout() {
-  initializeAuth();
 
   try {
-    await signOut();
+    const user = await manager.signinRedirectCallback();
 
-    return true;
-  } catch (error) {
-    console.error(
-      "LumiA: ログアウトに失敗しました。",
-      error?.name || "UnknownError",
-    );
-
-    throw normalizeAuthError(
-      error,
-      "ログアウトに失敗しました。",
-      "AUTH_OPERATION_FAILED",
-    );
-  }
-}
-
-// ==================================================
-// 7. ログイン状態確認
-// ==================================================
-
-/**
- * 現在のログイン状態を確認する。
- *
- * status:
- * authenticated   ログイン済み
- * unauthenticated 未ログイン
- * unknown         状態を確認できない
- *
- * @returns {Promise<object>} 認証状態
- */
-export async function checkAuth() {
-  try {
-    initializeAuth();
-
-    const user = await getCurrentUser();
-
-    return {
-      isAuthenticated: true,
-      user,
-      status: "authenticated",
-      error: null,
-    };
-  } catch (error) {
-    // 明確な未認証状態
-    if (isUnauthenticatedError(error)) {
-      return {
-        isAuthenticated: false,
-        user: null,
-        status: "unauthenticated",
-        error: null,
-      };
-    }
-
-    // 設定エラー・セッションエラーなど
-    console.error(
-      "LumiA: ログイン状態を確認できませんでした。",
-      error?.name || "UnknownError",
-    );
-
-    return {
-      isAuthenticated: false,
-      user: null,
-      status: "unknown",
-      error: normalizeAuthError(
-        error,
-        "ログイン状態を確認できませんでした。",
-        "AUTH_SESSION_FAILED",
-      ),
-    };
-  }
-}
-
-// ==================================================
-// 8. ユーザー情報取得
-// ==================================================
-
-/**
- * 現在ログインしているユーザーを取得する。
- *
- * 未ログインの場合はnullを返す。
- * その他の認証エラーはLumiaAuthErrorとして返す。
- *
- * @returns {Promise<object|null>} ユーザー情報
- */
-export async function getUserInfo() {
-  try {
-    initializeAuth();
-
-    return await getCurrentUser();
-  } catch (error) {
-    // 未ログインの場合
-    if (isUnauthenticatedError(error)) {
-      return null;
-    }
-
-    console.error(
-      "LumiA: ユーザー情報を取得できませんでした。",
-      error?.name || "UnknownError",
-    );
-
-    throw normalizeAuthError(
-      error,
-      "ユーザー情報を取得できませんでした。",
-      "AUTH_SESSION_FAILED",
-    );
-  }
-}
-
-// ==================================================
-// 9. アクセストークン取得
-// ==================================================
-
-/**
- * API Gateway連携用のアクセストークンを取得する。
- *
- * Amplifyが必要に応じてセッションを更新する。
- *
- * @returns {Promise<string>} アクセストークン
- */
-export async function getAccessToken() {
-  try {
-    initializeAuth();
-
-    const session = await fetchAuthSession();
-
-    const accessToken = session.tokens?.accessToken;
-
-    // セッションにトークンが存在しない場合
-    if (!accessToken) {
-      throw new LumiaAuthError("ログインが必要です。", "AUTH_REQUIRED");
-    }
-
-    const tokenString = accessToken.toString();
-
-    if (!tokenString) {
+    if (!user?.id_token || !user?.access_token) {
       throw new LumiaAuthError(
-        "認証情報を取得できませんでした。",
+        "認証応答に必要なトークンがありません。",
         "AUTH_SESSION_FAILED",
       );
     }
 
-    return tokenString;
+    const metadata = await manager.metadataService.getMetadata();
+
+    if (metadata.issuer !== authConfig.issuer) {
+      throw new LumiaAuthError(
+        "認証サーバーの発行者情報が一致しません。",
+        "AUTH_SESSION_FAILED",
+      );
+    }
+
+    const jwks = createRemoteJWKSet(new URL(metadata.jwks_uri));
+
+    const { payload } = await jwtVerify(user.id_token, jwks, {
+      algorithms: ["RS256"],
+      issuer: authConfig.issuer,
+      audience: authConfig.clientId,
+      clockTolerance: 60,
+      requiredClaims: ["sub", "exp", "iat", "nonce"],
+    });
+
+    if (
+      !user.state?.expectedNonce ||
+      payload.nonce !== user.state.expectedNonce
+    ) {
+      throw new LumiaAuthError(
+        "認証情報の検証に失敗しました。",
+        "AUTH_SESSION_FAILED",
+      );
+    }
+
+    if (!metadata.userinfo_endpoint) {
+      throw new LumiaAuthError(
+        "利用者情報の取得先が設定されていません。",
+        "AUTH_SESSION_FAILED",
+      );
+    }
+
+    const userInfoResponse = await fetch(metadata.userinfo_endpoint, {
+      headers: {
+        Authorization: `Bearer ${user.access_token}`,
+      },
+      cache: "no-store",
+    });
+
+    if (!userInfoResponse.ok) {
+      throw new LumiaAuthError(
+        "利用者情報を取得できませんでした。",
+        "AUTH_SESSION_FAILED",
+      );
+    }
+
+    const claims = await userInfoResponse.json();
+
+    if (claims.sub !== payload.sub || !Array.isArray(claims.roles)) {
+      throw new LumiaAuthError(
+        "利用者情報の整合性を確認できませんでした。",
+        "AUTH_SESSION_FAILED",
+      );
+    }
+
+    currentAccessToken = user.access_token;
+    currentProfile = claims;
+
+    return structuredClone(currentProfile);
   } catch (error) {
-    // 自分で生成した認証エラーを維持する
+    clearInMemorySession();
+
+    await manager.removeUser();
+
     if (error instanceof LumiaAuthError) {
       throw error;
     }
 
-    // 明確な未認証エラー
-    if (isUnauthenticatedError(error)) {
-      throw new LumiaAuthError("ログインが必要です。", "AUTH_REQUIRED", error);
-    }
-
-    // その他のセッション取得エラー
-    console.error(
-      "LumiA: アクセストークンを取得できませんでした。",
-      error?.name || "UnknownError",
+    throw new LumiaAuthError(
+      "学校共通認証の確認に失敗しました。もう一度ログインしてください。",
+      "AUTH_SESSION_FAILED",
+      { cause: error },
     );
+  } finally {
+    // 認証コード等をアドレスバーに残さない
+    window.history.replaceState({}, document.title, "/");
+  }
+}
 
-    throw normalizeAuthError(
-      error,
-      "認証情報を取得できませんでした。",
+/* =========================================
+   認証初期化
+========================================= */
+
+/**
+ * アプリ起動時に1回呼び出す。
+ * 認証コールバックURLの場合は、
+ * ここで認証結果を検証する。
+ */
+
+export async function initAuth() {
+  if (initializationPromise) {
+    return initializationPromise;
+  }
+
+  initializationPromise = (async () => {
+    authConfig = await loadAuthConfig();
+
+    manager = new UserManager({
+      authority: authConfig.issuer,
+      client_id: authConfig.clientId,
+      redirect_uri: authConfig.redirectUri,
+      post_logout_redirect_uri: authConfig.logoutUri,
+      response_type: "code",
+      scope: authConfig.scope,
+
+      automaticSilentRenew: false,
+      monitorSession: false,
+      loadUserInfo: false,
+
+      userStore: new WebStorageStateStore({
+        store: new MemoryStorage(),
+      }),
+
+      stateStore: new WebStorageStateStore({
+        store: window.sessionStorage,
+      }),
+
+      staleStateAgeInSeconds: 180,
+    });
+
+    manager.events.addAccessTokenExpired(() => {
+      clearInMemorySession();
+
+      window.dispatchEvent(new Event("school-auth-expired"));
+    });
+
+    await manager.clearStaleState();
+
+    await processCallback();
+
+    return getCurrentUser();
+  })();
+
+  try {
+    return await initializationPromise;
+  } catch (error) {
+    initializationPromise = undefined;
+    throw error;
+  }
+}
+
+/* =========================================
+   ログイン
+========================================= */
+
+/**
+ * 学校共通認証画面へ遷移する。
+ */
+
+export async function signIn() {
+  if (!manager) {
+    throw new LumiaAuthError(
+      "認証が初期化されていません。",
       "AUTH_SESSION_FAILED",
     );
   }
+
+  const nonce = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+
+  await manager.signinRedirect({
+    nonce,
+    state: {
+      expectedNonce: nonce,
+    },
+  });
 }
+
+/* =========================================
+   ログインユーザー取得
+========================================= */
+
+/**
+ * 現在の利用者情報を返す。
+ * 未ログインなら null。
+ */
+
+export function getCurrentUser() {
+  return currentProfile ? structuredClone(currentProfile) : null;
+}
+
+/* =========================================
+   アクセストークン取得
+========================================= */
+
+/**
+ * 既存 api.js から利用する関数。
+ */
+
+export async function getAccessToken() {
+  if (!currentAccessToken) {
+    throw new LumiaAuthError("ログインが必要です。", "AUTH_REQUIRED");
+  }
+
+  return currentAccessToken;
+}
+
+/* =========================================
+   学校 /me API
+========================================= */
+
+/**
+ * 学校提供の /me API を呼び出す。
+ *
+ * 既存の質問API
+ * （config.js の api.baseUrl）とは別のAPI。
+ */
+
+export async function callSchoolMeApi() {
+  if (!authConfig || !currentAccessToken) {
+    throw new LumiaAuthError("ログインが必要です。", "AUTH_REQUIRED");
+  }
+
+  const response = await fetch(authConfig.apiUrl, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${currentAccessToken}`,
+    },
+    cache: "no-store",
+  });
+
+  if (response.status === 401) {
+    await signOut();
+
+    throw new LumiaAuthError(
+      "認証期限が切れました。再度ログインしてください。",
+      "AUTH_REQUIRED",
+    );
+  }
+
+  if (response.status === 403) {
+    throw new LumiaAuthError("この操作を行う権限がありません。", "FORBIDDEN");
+  }
+
+  if (!response.ok) {
+    throw new LumiaAuthError(
+      "利用者情報の確認に失敗しました。",
+      "AUTH_OPERATION_FAILED",
+    );
+  }
+
+  return response.json();
+}
+
+/* =========================================
+   ログアウト
+========================================= */
+
+/**
+ * scope:
+ *
+ * application:
+ * LumiA 内の認証情報を消去
+ *
+ * all:
+ * 学校共通認証側も含めてログアウト
+ */
+
+export async function signOut({ scope = "application" } = {}) {
+  clearInMemorySession();
+
+  if (!manager) {
+    return;
+  }
+
+  if (scope === "all") {
+    await manager.signoutRedirect();
+    return;
+  }
+
+  await manager.removeUser();
+}
+
+/* =========================================
+   既存コードとの互換性
+========================================= */
+
+// 移行期間中の既存コード用エイリアス
+
+export const initializeAuth = initAuth;
+export const logout = signOut;

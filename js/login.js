@@ -1,40 +1,37 @@
-/*
-==================================================
-LumiA
-ファイル名：login.js
-バージョン：2.1
-
-【役割】
-・パスワードの表示切り替え
-・ログインフォームの入力確認
-・Amazon Cognito認証との連携
-・ログイン成功後の画面遷移
-・ゲスト利用時の画面遷移
-・共通エラーハンドラーとの連携
-・認証エラーの表示
-・二重送信の防止
-
-【関連ファイル】
-・js/auth.js
-・js/common.js
-・js/error-handler.js
-・pages/login.html
-・pages/home.html
-・pages/error.html
-
-【重要】
-・認証成功を確認する前にログイン遷移を開始しない
-・ログイン失敗時に入力内容を消去しない
-・内部エラー情報を画面に表示しない
-・重大なエラーは共通エラーページへ遷移する
-・入力や通信に関するエラーは画面内に表示する
-
-==================================================
-*/
+/**
+ * ==================================================
+ * LumiA
+ * ファイル名：login.js
+ * バージョン：3.0
+ *
+ * 【役割】
+ * ・学校共通認証（OIDC）との連携
+ * ・ログイン成功後の画面遷移
+ * ・ゲスト利用時の画面遷移
+ * ・共通エラーハンドラーとの連携
+ * ・認証エラーの表示
+ * ・二重操作の防止
+ *
+ * 【関連ファイル】
+ * ・js/auth.js
+ * ・js/common.js
+ * ・js/error-handler.js
+ * ・pages/login.html
+ * ・pages/home.html
+ * ・pages/error.html
+ *
+ * 【重要】
+ * ・認証成功を確認する前にログイン後の画面へ遷移しない
+ * ・内部エラー情報を画面に表示しない
+ * ・重大なエラーは共通エラーページへ遷移する
+ * ・通信や認証に関するエラーは画面内に表示する
+ * ・ゲスト利用は認証初期化エラーの影響を受けない
+ * ==================================================
+ */
 
 "use strict";
 
-import { login } from "./auth.js";
+import { initAuth, signIn, LumiaAuthError } from "./auth.js";
 
 // ==================================================
 // 1. ページ初期化
@@ -48,9 +45,6 @@ function initializeLoginPage() {
   // ==================================================
 
   const loginForm = document.getElementById("login-form");
-  const passwordInput = document.getElementById("password");
-  const passwordToggle = document.getElementById("toggle-password");
-
   const loginMessage = document.getElementById("login-status");
   const loginErrorContainer = document.getElementById("login-error-container");
 
@@ -65,6 +59,7 @@ function initializeLoginPage() {
 
   let isTransitioning = false;
   let isAuthenticating = false;
+  let authInitializationPromise = null;
 
   // ==================================================
   // 4. 画面操作の共通処理
@@ -78,11 +73,11 @@ function initializeLoginPage() {
   function setPageControlsDisabled(disabled) {
     if (loginButton) {
       loginButton.disabled = disabled;
+      loginButton.setAttribute("aria-disabled", String(disabled));
     }
 
     if (guestLink) {
       guestLink.setAttribute("aria-disabled", String(disabled));
-
       guestLink.style.pointerEvents = disabled ? "none" : "";
     }
   }
@@ -185,7 +180,7 @@ function initializeLoginPage() {
   // 7. 必須HTML要素の確認
   // ==================================================
 
-  if (!loginScreen || !loginForm || !loginMessage || !passwordInput) {
+  if (!loginScreen || !loginForm || !loginMessage) {
     console.error("LumiA: ログイン画面に必要なHTML要素が不足しています。");
 
     redirectToError("system");
@@ -193,53 +188,11 @@ function initializeLoginPage() {
   }
 
   // ==================================================
-  // 8. パスワード表示・非表示
-  // ==================================================
-
-  if (passwordToggle) {
-    // フォーム送信ボタンとして動作しないようにする
-    if (passwordToggle.tagName === "BUTTON") {
-      passwordToggle.type = "button";
-    }
-
-    /**
-     * パスワード表示状態を切り替える。
-     */
-    function updatePasswordVisibility() {
-      const isVisible = passwordInput.type === "text";
-
-      passwordInput.type = isVisible ? "password" : "text";
-
-      passwordToggle.setAttribute("aria-pressed", String(!isVisible));
-
-      passwordToggle.setAttribute(
-        "aria-label",
-        isVisible ? "パスワードを表示" : "パスワードを隠す",
-      );
-    }
-
-    // 初期状態を設定
-    const initiallyVisible = passwordInput.type === "text";
-
-    passwordToggle.setAttribute("aria-pressed", String(initiallyVisible));
-
-    passwordToggle.setAttribute(
-      "aria-label",
-      initiallyVisible ? "パスワードを隠す" : "パスワードを表示",
-    );
-
-    passwordToggle.addEventListener("click", (event) => {
-      event.preventDefault();
-      updatePasswordVisibility();
-    });
-  }
-
-  // ==================================================
-  // 9. ログインエラー処理
+  // 8. ログインエラー処理
   // ==================================================
 
   /**
-   * Cognitoや通信エラーを安全なメッセージに変換する。
+   * 学校共通認証や通信エラーを安全なメッセージに変換する。
    *
    * 内部エラー情報は画面に表示しない。
    *
@@ -250,42 +203,20 @@ function initializeLoginPage() {
     const errorName = error?.name || "";
     const errorCode = error?.code || "";
 
-    switch (errorName) {
-      case "NotAuthorizedException":
-      case "UserNotFoundException":
-        return "メールアドレスまたはパスワードが正しくありません。";
-
-      case "UserNotConfirmedException":
-        return "アカウントの確認が完了していません。管理者にお問い合わせください。";
-
-      case "PasswordResetRequiredException":
-        return "パスワードの再設定が必要です。";
-
-      case "TooManyRequestsException":
-      case "LimitExceededException":
-      case "TooManyFailedAttemptsException":
-      case "PasswordAttemptsExceededException":
-        return "アクセスが集中しています。しばらくしてから再度お試しください。";
-
-      case "NetworkError":
-      case "TypeError":
-        return "通信に失敗しました。ネットワークを確認してください。";
-
-      default:
-        break;
+    if (errorName === "TypeError") {
+      return "通信に失敗しました。ネットワークを確認してください。";
     }
 
-    // 共通エラーコードへの対応
     switch (errorCode) {
       case "NETWORK":
       case "TIMEOUT":
         return "通信に失敗しました。ネットワークを確認してください。";
 
       case "AUTH_REQUIRED":
-        return "ログイン情報を確認してください。";
+        return "ログイン情報を確認してください。もう一度ログインしてください。";
 
       case "FORBIDDEN":
-        return "このアカウントではログインできません。管理者にお問い合わせください。";
+        return "このアカウントでは利用できません。管理者にお問い合わせください。";
 
       case "AUTH_SESSION_FAILED":
         return "認証情報を確認できませんでした。もう一度お試しください。";
@@ -293,13 +224,16 @@ function initializeLoginPage() {
       case "AUTH_OPERATION_FAILED":
         return "認証処理に失敗しました。時間をおいて再度お試しください。";
 
+      case "CONFIG":
+        return "認証設定を読み込めませんでした。管理者にお問い合わせください。";
+
       default:
-        return "ログインに失敗しました。入力内容と接続状況を確認してください。";
+        return "学校共通認証に接続できませんでした。時間をおいて再度お試しください。";
     }
   }
 
   // ==================================================
-  // 10. ログインエラー表示
+  // 9. ログインエラー表示
   // ==================================================
 
   /**
@@ -334,7 +268,7 @@ function initializeLoginPage() {
   }
 
   // ==================================================
-  // 11. エラー表示のクリア
+  // 10. エラー表示のクリア
   // ==================================================
 
   /**
@@ -360,8 +294,30 @@ function initializeLoginPage() {
   }
 
   // ==================================================
+  // 11. 認証初期化
+  // ==================================================
+
+  /**
+   * 認証初期化を一度だけ実行する。
+   *
+   * @returns {Promise<unknown>}
+   */
+  function initializeSchoolAuth() {
+    if (!authInitializationPromise) {
+      authInitializationPromise = initAuth();
+    }
+
+    return authInitializationPromise;
+  }
+
+  // ==================================================
   // 12. ログインフォーム
   // ==================================================
+
+  // 旧メールアドレス・パスワードフォームの
+  // ブラウザー標準入力チェックを無効化する。
+  // 学校認証ボタンへのHTML変更と合わせて不要な入力制約をなくす。
+  loginForm.noValidate = true;
 
   loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -374,35 +330,6 @@ function initializeLoginPage() {
     // 前回のエラー表示を削除
     clearLoginError();
 
-    const formData = new FormData(loginForm);
-
-    const email = String(formData.get("username") || "").trim();
-
-    const password = String(formData.get("password") || "");
-
-    // ----------------------------------------------
-    // 入力確認
-    // ----------------------------------------------
-
-    if (!email || !password) {
-      loginMessage.textContent =
-        "メールアドレスとパスワードを入力してください。";
-
-      return;
-    }
-
-    // ----------------------------------------------
-    // メールアドレス形式の確認
-    // ----------------------------------------------
-
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!emailPattern.test(email)) {
-      loginMessage.textContent = "正しいメールアドレスを入力してください。";
-
-      return;
-    }
-
     // ----------------------------------------------
     // 認証開始
     // ----------------------------------------------
@@ -411,63 +338,41 @@ function initializeLoginPage() {
 
     setPageControlsDisabled(true);
 
-    loginMessage.textContent = "ログインしています。";
+    loginMessage.textContent = "学校共通認証に接続しています。";
 
     try {
       // --------------------------------------------
-      // Amazon Cognito認証
+      // 学校共通認証の初期化
       // --------------------------------------------
 
-      const result = await login(email, password);
+      await initializeSchoolAuth();
 
       // --------------------------------------------
-      // 追加認証が必要な場合
+      // 学校共通認証画面へ遷移
       // --------------------------------------------
 
-      if (!result?.success) {
-        const step = result?.nextStep?.signInStep;
+      await signIn();
 
-        if (step === "CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED") {
-          loginMessage.textContent =
-            "初回ログインのため、パスワード変更が必要です。管理者にお問い合わせください。";
-        } else {
-          loginMessage.textContent =
-            "追加の認証手続きが必要です。管理者にお問い合わせください。";
-        }
-
-        return;
-      }
-
-      // --------------------------------------------
-      // 認証成功
-      // --------------------------------------------
-
-      loginMessage.textContent = "ログインしました。";
-
-      loginMessage.classList.add("is-success");
-
-      // 認証成功後にホーム画面へ遷移
-      const transitioned = startPageTurn("../index.html");
-
-      if (!transitioned) {
-        showLoginError(
-          "ホーム画面へ移動できませんでした。もう一度お試しください。",
-        );
+      // signIn() は通常、認証サーバーへ画面遷移する。
+      // 遷移が発生しなかった場合に備えて状態を戻す。
+      if (!isTransitioning) {
+        isAuthenticating = false;
+        setPageControlsDisabled(false);
       }
     } catch (error) {
       // 内部エラー情報は画面に表示しない
       console.error(
-        "LumiA: ログイン処理に失敗しました。",
+        "LumiA: 学校共通認証の開始に失敗しました。",
         error?.name || "AuthenticationError",
       );
 
       const errorCode = error?.code || "";
 
       // --------------------------------------------
-      // Cognito設定エラー
+      // 認証設定エラー
       // --------------------------------------------
 
-      if (errorCode === "AUTH_CONFIG_ERROR") {
+      if (errorCode === "CONFIG") {
         redirectToError("system");
         return;
       }
@@ -485,13 +390,16 @@ function initializeLoginPage() {
       // その他の認証処理エラー
       // --------------------------------------------
 
-      if (errorCode === "AUTH_OPERATION_FAILED") {
+      if (
+        errorCode === "AUTH_OPERATION_FAILED" &&
+        !(error instanceof LumiaAuthError)
+      ) {
         redirectToError("system");
         return;
       }
 
       // --------------------------------------------
-      // 通信エラー・認証情報の不一致など
+      // 通信エラー・認証開始エラー
       // --------------------------------------------
 
       const message = getLoginErrorMessage(error);

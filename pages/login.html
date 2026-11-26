@@ -150,7 +150,7 @@
             </div>
 
             <p class="login-panel__description">
-              アカウント情報を入力してください。
+              学校アカウントでログインしてください。
             </p>
           </header>
 
@@ -159,90 +159,19 @@
           ======================================== -->
 
           <form class="login-form" id="login-form" novalidate>
-            <!-- メールアドレス -->
+            <!-- 学校共通認証の案内 -->
             <div class="login-form__field">
-              <label class="login-form__label" for="username">
-                メールアドレス
-              </label>
+              <p class="login-form__label">学校共通認証</p>
 
-              <div class="login-form__input-wrap">
-                <span class="login-form__input-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <circle cx="12" cy="8" r="4"></circle>
-                    <path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"></path>
-                  </svg>
-                </span>
-
-                <input
-                  class="login-form__input"
-                  type="email"
-                  id="username"
-                  name="username"
-                  placeholder="メールアドレスを入力"
-                  autocomplete="username"
-                  inputmode="email"
-                  autocapitalize="none"
-                  spellcheck="false"
-                  required
-                />
-              </div>
+              <p class="login-form__description">
+                学校から案内されたアカウントを使用して、
+                安全にログインできます。
+              </p>
             </div>
 
-            <!-- パスワード -->
-            <div class="login-form__field">
-              <label class="login-form__label" for="password">
-                パスワード
-              </label>
-
-              <div class="login-form__input-wrap">
-                <span class="login-form__input-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <rect x="5" y="10" width="14" height="11" rx="2"></rect>
-
-                    <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
-                    <path d="M12 14v3"></path>
-                  </svg>
-                </span>
-
-                <input
-                  class="login-form__input login-form__input--password"
-                  type="password"
-                  id="password"
-                  name="password"
-                  placeholder="パスワードを入力"
-                  autocomplete="current-password"
-                  required
-                />
-
-                <!-- パスワード表示切り替え -->
-                <button
-                  class="login-form__password-toggle"
-                  type="button"
-                  id="toggle-password"
-                  aria-label="パスワードを表示"
-                  aria-pressed="false"
-                >
-                  <svg
-                    class="login-form__eye-icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"
-                    ></path>
-
-                    <circle cx="12" cy="12" r="3"></circle>
-
-                    <path d="M3 3 21 21"></path>
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <!-- ログインボタン -->
+            <!-- 学校共通認証ボタン -->
             <button class="login-form__submit" type="submit">
-              <span>ログイン</span>
+              <span>学校アカウントでログイン</span>
 
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M4 12h15"></path>
@@ -261,12 +190,6 @@
 
             <!-- 共通エラーハンドラー用 -->
             <div id="login-error-container" aria-live="polite"></div>
-
-            <!-- パスワード再設定 -->
-            <a class="login-form__forgot" href="./forgot-password.html">
-              パスワードを忘れた方はこちら
-              <span aria-hidden="true">›</span>
-            </a>
 
             <!-- 区切り -->
             <div class="login-form__divider" aria-hidden="true">
