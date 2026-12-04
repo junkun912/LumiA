@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta
+      name="description"
+      content="津高技専用AI学校アシスタント LumiA のログイン画面です。"
+    />
+
+    <meta name="theme-color" content="#f8f5ed" />
+
+    <title>ログイン | LumiA</title>
+
+    <!-- ==================================================
+         Favicon
+    ================================================== -->
+
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="../assets/images/icons/favicon_master.png"
+    />
+
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="../assets/images/icons/favicon_master.png"
+    />
+
+    <!-- ==================================================
+         CSS
+    ================================================== -->
+
+    <!-- 共通CSS -->
+    <link rel="stylesheet" href="../css/common.css" />
+
+    <!-- ログイン画面専用CSS -->
+    <link rel="stylesheet" href="../css/login.css" />
+
+    <!-- ==================================================
+         JavaScript
+    ================================================== -->
+
+
+    <!-- ログイン画面専用JavaScript -->
+    <script type="module" src="../js/login.js"></script>
+  </head>
+
+  <body class="login-page">
+    <main class="login-screen">
+      <!-- 背景画像 -->
+      <div class="login-screen__background" aria-hidden="true"></div>
+
+      <div class="login-screen__overlay" aria-hidden="true"></div>
+
+      <!-- ページめくりアニメーション専用レイヤー -->
+      <div class="page-turn" aria-hidden="true" hidden>
+        <div class="page-turn__destination">
+          <iframe
+            class="page-turn__home-preview"
+            src="./home.html"
+            title="ホーム画面のプレビュー"
+            tabindex="-1"
+            aria-hidden="true"
+          ></iframe>
+        </div>
+
+        <div class="page-turn__sheet">
+          <div class="page-turn__front">
+            <div class="page-turn__front-image"></div>
+          </div>
+
+          <div class="page-turn__back"></div>
+        </div>
+      </div>
+
+      <!-- 本の左右ページに合わせたコンテンツ -->
+      <div class="login-book">
+        <!-- ==========================================
+             左ページ：LumiAの紹介
+        ========================================== -->
+
+        <section class="login-intro" aria-label="LumiAの紹介">
+          <div class="login-intro__content">
+            <!-- メインロゴ -->
+            <div class="login-intro__logo">
+              <img src="../assets/images/icons/logo_main.png" alt="LumiA" />
+            </div>
+
+            <!-- キャッチコピー -->
+            <h1 class="login-intro__message">
+              知りたいが、<br />
+              学びに変わる。
+            </h1>
+
+            <!-- 装飾 -->
+            <div class="login-intro__ornament" aria-hidden="true">
+              <span></span>
+              <i></i>
+              <span></span>
+            </div>
+
+            <!-- サービス説明 -->
+            <p class="login-intro__description">
+              学校での学びを、もっと身近に。<br />
+              LumiAがあなたの学習をサポートします。
+            </p>
+          </div>
+
+          <!-- コーギくん -->
+          <div class="login-mascot">
+            <img
+              class="login-mascot__image"
+              src="../assets/images/characters/corgi_basic.png"
+              alt="LumiAの案内役、コーギくん"
+            />
+
+            <div class="login-mascot__message">
+              <span class="login-mascot__message-text">
+                コーギくんです！<br />
+                よろしくね！
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             右ページ：ログイン
+        ========================================== -->
+
+        <section class="login-panel" aria-labelledby="login-title">
+          <header class="login-panel__header">
+            <p class="login-panel__eyebrow">WELCOME TO LumiA</p>
+
+            <h2 class="login-panel__title" id="login-title">ログイン</h2>
+
+            <div class="login-panel__ornament" aria-hidden="true">
+              <span></span>
+              <i></i>
+              <span></span>
+            </div>
+
+            <p class="login-panel__description">
+              学校アカウントでログインしてください。
+            </p>
+          </header>
+
+          <!-- ========================================
+               ログインフォーム
+          ======================================== -->
+
+          <form class="login-form" id="login-form" novalidate>
+            <!-- 学校共通認証の案内 -->
+            <div class="login-form__field">
+              <p class="login-form__label">学校共通認証</p>
+
+              <p class="login-form__description">
+                学校から案内されたアカウントを使用して、
+                安全にログインできます。
+              </p>
+            </div>
+
+            <!-- 学校共通認証ボタン -->
+            <button class="login-form__submit" type="submit">
+              <span>学校アカウントでログイン</span>
+
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 12h15"></path>
+                <path d="m13 5 7 7-7 7"></path>
+              </svg>
+            </button>
+
+            <!-- ログイン状態・エラー表示 -->
+            <p
+              class="login-form__status"
+              id="login-status"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+            ></p>
+
+            <!-- 共通エラーハンドラー用 -->
+            <div id="login-error-container" aria-live="polite"></div>
+
+            <!-- 区切り -->
+            <div class="login-form__divider" aria-hidden="true">
+              <span></span>
+              <i></i>
+              <span></span>
+            </div>
+
+            <!-- ゲスト利用 -->
+            <a class="login-form__guest" href="./home.html">
+              <span class="login-form__guest-star" aria-hidden="true"> ✦ </span>
+
+              <span> ログインせずにゲストとして利用する </span>
+
+              <span class="login-form__guest-arrow" aria-hidden="true">
+                ›
+              </span>
+            </a>
+          </form>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

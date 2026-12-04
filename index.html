@@ -1,1 +1,50 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>津高技 認証接続サンプル</title><div id="root"></div><script type="module" src="/src/main.jsx"></script></html>
+<!--
+==================================================
+LumiA
+ファイル名：index.html
+
+【ファイル概要】
+LumiA Webアプリ全体の起動入口となるHTMLファイル。
+
+【主な役割】
+・LumiAアプリの起動
+・JavaScriptによる画面表示領域の提供
+・アプリ全体の共通設定
+・app.jsへの処理引き継ぎ
+
+【関連ファイル】
+・js/app.js
+・js/auth.js
+・pages/login.html
+・pages/home.html
+
+【注意】
+・画面の表示や切り替えはapp.jsで管理する。
+・ログイン画面を初期表示とする。
+・認証トークンはブラウザのメモリ上で管理する。
+・ページ全体の再読み込みによる認証状態の消失に注意する。
+==================================================
+-->
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta name="theme-color" content="#f8f6ef" />
+
+    <base href="/pages/" />
+
+    <title>LumiA</title>
+  </head>
+  <body>
+    <!-- アプリ画面表示領域 -->
+    <div id="app">
+      <p>LumiAを起動しています……</p>
+    </div>
+
+    <!-- アプリ制御 -->
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>

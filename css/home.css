@@ -1,0 +1,895 @@
+/* ==================================================
+   LumiA Home
+   ファイル名：home.css
+   本の紙面になじむホーム画面
+
+   【主な役割】
+   ・ホーム画面全体のレイアウト
+   ・LumiA紹介エリア
+   ・質問入力フォーム
+   ・FAQリンク
+   ・レスポンシブ対応
+
+   デザインコンセプト：
+   Antique Storybook × Learning
+================================================== */
+
+/* ==================================================
+   1. 基本設定
+================================================== */
+
+.home-page {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.home-page *,
+.home-page *::before,
+.home-page *::after {
+  box-sizing: border-box;
+}
+
+/* ==================================================
+   2. ホーム画面全体
+================================================== */
+
+.home-screen {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--lumia-ivory);
+}
+
+.home-screen__background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  background-image: url("../assets/images/backgrounds/lumia_background.png");
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover;
+}
+
+/* ==================================================
+   3. 本の左右ページ
+================================================== */
+
+.home-book {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
+  width: 100%;
+  min-height: 100vh;
+}
+
+.home-book__left,
+.home-book__right {
+  position: relative;
+  min-width: 0;
+}
+
+/* ==================================================
+   4. 左ページ：LumiAの紹介
+================================================== */
+
+.home-intro {
+  position: relative;
+  min-width: 0;
+  min-height: 100vh;
+
+  padding: clamp(160px, 14vh, 160px) clamp(24px, 3vw, 48px) 140px;
+
+  top: -15px;
+  left: 147px;
+
+  overflow: hidden;
+}
+
+.home-intro__content {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+  max-width: 510px;
+  margin: 0 auto;
+
+  text-align: center;
+}
+
+/* ==================================================
+   5. LumiAロゴ
+================================================== */
+
+.home-logo {
+  display: block;
+
+  width: clamp(200px, 23vw, 300px);
+  max-width: 60%;
+  height: auto;
+
+  margin: 0 auto 18px;
+  padding: 0;
+
+  line-height: 0;
+
+  mix-blend-mode: multiply;
+  opacity: 0.97;
+
+  filter: drop-shadow(0 0.5px 0 rgb(91 58 17 / 6%));
+}
+
+/* ==================================================
+   6. サブタイトル
+================================================== */
+
+.home-intro__eyebrow {
+  width: 100%;
+  margin: 0 0 18px;
+
+  color: var(--lumia-text-heading);
+
+  font-size: clamp(14px, 1.15vw, 16px);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.9;
+
+  text-align: center;
+}
+
+/* ==================================================
+   7. キャッチコピー
+================================================== */
+
+.home-intro__headline {
+  width: 100%;
+  margin: 24px 0 17px;
+
+  color: var(--lumia-navy);
+
+  font-size: clamp(36px, 2.25vw, 45px);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.7;
+
+  text-align: center;
+
+  text-shadow: 0 0.5px 0 rgb(255 255 255 / 22%);
+  mix-blend-mode: multiply;
+}
+
+/* ==================================================
+   8. 紹介文
+================================================== */
+
+.home-intro__description {
+  width: 100%;
+  margin: 25px 0 0;
+
+  color: var(--lumia-text);
+
+  font-size: clamp(15px, 1.05vw, 17px);
+  font-weight: 500;
+  line-height: 2.2;
+  letter-spacing: 0.045em;
+
+  text-align: center;
+
+  text-shadow: 0 0.5px 0 rgb(255 255 255 / 18%);
+  mix-blend-mode: multiply;
+}
+
+/* ==================================================
+   9. コーギくん
+================================================== */
+
+.home-intro__mascot {
+  position: absolute;
+  z-index: 0;
+
+  left: 24%; /* 28% → 24% */
+  right: auto;
+  bottom: 153px;
+
+  display: block;
+
+  width: clamp(120px, 15vw, 190px);
+  max-width: 35%;
+  height: auto;
+
+  object-fit: contain;
+  object-position: bottom center;
+
+  transform: translateX(-50%);
+  pointer-events: none;
+
+  opacity: 1;
+  transition: opacity var(--lumia-transition-normal);
+}
+
+/* ==================================================
+   10. 右ページ：質問エリア
+================================================== */
+
+.home-question {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+
+  margin: 0;
+  padding: 215px clamp(48px, 5vw, 78px) 90px;
+  overflow: hidden;
+}
+
+.home-question__content {
+  position: relative;
+  z-index: 1;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  margin: 0;
+}
+
+/* ==================================================
+   11. 質問フォーム
+================================================== */
+
+.home-question__form {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-width: 85%;
+  min-width: 0;
+
+  margin: 0;
+}
+
+/* 質問の見出し */
+
+.home-question__label {
+  display: block;
+  width: 100%;
+
+  margin: 0 0 28px;
+
+  color: var(--lumia-navy);
+
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  line-height: 1.7;
+
+  overflow-wrap: anywhere;
+}
+/* ==================================================
+   12. 質問入力欄
+================================================== */
+
+.home-question__input {
+  display: block;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: clamp(220px, 29vh, 300px);
+
+  margin: 0;
+  padding: 28px 30px;
+
+  border: 3px solid var(--lumia-gold);
+  border-radius: 2px;
+
+  background: rgb(255 248 232 / 18%);
+  color: var(--lumia-text);
+
+  font-family: inherit;
+  font-size: 18px;
+  line-height: 2.2;
+  letter-spacing: 0.035em;
+
+  box-shadow: none;
+  resize: none;
+}
+
+.home-question__input::placeholder {
+  color: var(--lumia-text-muted);
+  opacity: 1;
+}
+
+/* 入力中 */
+
+.home-question__input:focus {
+  outline: none;
+  border-color: rgb(23 72 117 / 60%);
+  background: rgb(255 248 232 / 30%);
+  box-shadow: 0 0 0 2px rgb(23 72 117 / 8%);
+}
+
+/* ==================================================
+   13. FAQ・質問ボタンの配置
+================================================== */
+
+.home-question__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-direction: row-reverse;
+  gap: 16px;
+
+  width: 100%;
+  min-width: 0;
+  margin-top: 25px;
+}
+
+/* ==================================================
+   14. FAQリンク
+================================================== */
+
+.home-question__faq-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  width: fit-content;
+  min-height: 52px;
+
+  margin: 0;
+  padding: 12px 16px;
+
+  border: 1px solid rgb(184 135 67 / 38%);
+  border-radius: 5px;
+
+  background: rgb(255 250 239 / 48%);
+  color: var(--lumia-text);
+
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.035em;
+
+  box-shadow: 0 2px 5px rgb(81 69 55 / 4%);
+
+  transition:
+    background var(--lumia-transition-normal),
+    border-color var(--lumia-transition-normal),
+    color var(--lumia-transition-normal),
+    transform var(--lumia-transition-normal);
+}
+
+/* FAQアイコン */
+
+.home-question__faq-icon {
+  display: block;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  color: var(--lumia-text);
+}
+
+/* FAQ矢印 */
+
+.home-question__faq-arrow {
+  margin-left: 2px;
+  color: var(--lumia-text);
+  font-size: 18px;
+  line-height: 1;
+
+  transition: transform var(--lumia-transition-normal);
+}
+
+/* FAQリンク：マウス操作 */
+
+.home-question__faq-link:hover {
+  border-color: var(--lumia-gold);
+  background: rgb(255 255 255 / 78%);
+  color: var(--lumia-navy);
+  transform: translateY(-2px);
+}
+
+.home-question__faq-link:hover .home-question__faq-arrow {
+  transform: translateX(3px);
+}
+
+/* FAQリンク：キーボード操作 */
+
+.home-question__faq-link:focus-visible {
+  outline: 2px solid var(--lumia-navy);
+  outline-offset: 4px;
+}
+
+/* ==================================================
+   15. 質問するボタン
+================================================== */
+
+.home-question__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+
+  width: 180px;
+  min-width: 150px;
+  min-height: 62px;
+
+  padding: 15px 19px;
+
+  border: 1px solid var(--lumia-navy);
+  border-radius: 5px;
+
+  background: var(--lumia-navy);
+  color: var(--lumia-text-light);
+
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+
+  cursor: pointer;
+
+  box-shadow: 0 4px 10px rgb(81 69 55 / 10%);
+
+  transition:
+    background var(--lumia-transition-normal),
+    border-color var(--lumia-transition-normal),
+    box-shadow var(--lumia-transition-normal),
+    transform var(--lumia-transition-normal);
+}
+
+/* 質問ボタンの矢印 */
+
+.home-question__arrow {
+  font-size: 25px;
+  line-height: 1;
+
+  transition: transform var(--lumia-transition-normal);
+}
+
+/* 質問ボタン：マウス操作 */
+
+.home-question__submit:hover {
+  border-color: #103b63;
+  background: #103b63;
+  box-shadow: 0 6px 14px rgb(23 72 117 / 20%);
+  transform: translateY(-2px);
+}
+
+.home-question__submit:hover .home-question__arrow {
+  transform: translateX(4px);
+}
+
+/* 質問ボタン：押下時 */
+
+.home-question__submit:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 5px rgb(23 72 117 / 14%);
+}
+
+/* 質問ボタン：キーボード操作 */
+
+.home-question__submit:focus-visible {
+  outline: 3px solid var(--lumia-blue);
+  outline-offset: 4px;
+}
+
+/* ==================================================
+   16. 個人情報に関する注意
+================================================== */
+
+.home-question__footnote {
+  display: none;
+}
+
+/* ==================================================
+   17. タブレット
+================================================== */
+
+@media (min-width: 701px) and (max-width: 1100px) {
+  .home-intro {
+    left: 0;
+    padding: 120px 28px 120px;
+  }
+
+  .home-intro__content {
+    max-width: 100%;
+  }
+
+  .home-logo {
+    width: clamp(160px, 19vw, 220px);
+  }
+
+  .home-intro__headline {
+    font-size: clamp(32px, 3.8vw, 44px);
+  }
+
+  .home-intro__description {
+    font-size: 15px;
+  }
+
+  .home-intro__mascot {
+    left: 50%;
+    right: auto;
+    bottom: 35px;
+    width: min(35%, 150px);
+  }
+
+  .home-question {
+    padding: 100px 36px 80px;
+  }
+
+  .home-question__form {
+    max-width: 100%;
+  }
+
+  .home-question__label {
+    font-size: clamp(20px, 2.3vw, 26px);
+  }
+
+  .home-question__input {
+    min-height: 210px;
+    padding: 20px;
+  }
+
+  .home-question__actions {
+    gap: 10px;
+  }
+
+  .home-question__faq-link {
+    gap: 7px;
+    padding: 10px;
+    font-size: 12px;
+  }
+
+  .home-question__submit {
+    width: 150px;
+    min-width: 130px;
+    min-height: 58px;
+    padding: 12px;
+    font-size: 15px;
+  }
+}
+/* ==================================================
+   18. スマートフォン
+================================================== */
+
+@media (max-width: 700px) {
+  .home-page {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .home-screen {
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  .home-screen__background {
+    background-image: url("../assets/images/backgrounds/lumia_background_mobile.png");
+    background-position: center top;
+    background-size: 100% 100%;
+  }
+
+  .home-book {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    min-height: 100vh;
+  }
+
+  .home-book__left,
+  .home-book__right {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* 左ページ */
+
+  .home-intro {
+    left: 0;
+
+    width: 100%;
+    min-height: auto;
+
+    padding: 44px 24px 180px;
+  }
+
+  .home-intro__content {
+    max-width: 100%;
+  }
+
+  .home-logo {
+    width: 170px;
+    max-width: 70%;
+
+    margin: 0 auto 26px;
+  }
+
+  .home-intro__eyebrow {
+    font-size: 13px;
+  }
+
+  .home-intro__headline {
+    margin: 12px 0 18px;
+
+    font-size: clamp(30px, 7.5vw, 40px);
+    letter-spacing: 0.08em;
+  }
+
+  .home-intro__description {
+    font-size: 14px;
+    line-height: 2;
+  }
+
+  .home-intro__mascot {
+    left: auto;
+    right: 16px;
+    bottom: 20px;
+
+    width: min(42%, 170px);
+    max-width: none;
+
+    transform: none;
+  }
+
+  /* 右ページ */
+
+  .home-question {
+    width: 100%;
+    min-width: 0;
+    min-height: auto;
+
+    padding: 44px 24px 64px;
+
+    overflow: visible;
+  }
+
+  .home-question__content {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .home-question__form {
+    max-width: 100%;
+  }
+
+  .home-question__label {
+    margin-bottom: 14px;
+
+    font-size: clamp(21px, 6vw, 27px);
+    line-height: 1.7;
+  }
+
+  .home-question__input {
+    width: 100%;
+    min-height: 180px;
+
+    padding: 18px;
+
+    font-size: 15px;
+  }
+
+  /* FAQと質問ボタンを縦並びにする */
+
+  .home-question__actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+
+    margin-top: 16px;
+  }
+
+  .home-question__faq-link {
+    justify-content: center;
+
+    width: 100%;
+    min-height: 50px;
+
+    padding: 12px 16px;
+
+    font-size: 14px;
+  }
+
+  .home-question__submit {
+    justify-content: space-between;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 58px;
+
+    padding: 16px 20px;
+
+    font-size: 16px;
+  }
+
+  .home-question__arrow {
+    font-size: 22px;
+  }
+}
+
+/* ==================================================
+   19. 小さなスマートフォン
+================================================== */
+
+@media (max-width: 380px) {
+  .home-intro,
+  .home-question {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .home-logo {
+    width: 150px;
+  }
+
+  .home-intro__headline {
+    font-size: 29px;
+  }
+
+  .home-question__label {
+    font-size: 21px;
+  }
+
+  .home-question__input {
+    min-height: 160px;
+    padding: 14px;
+  }
+}
+
+/* ==================================================
+   20. 動きを減らす設定への配慮
+================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page *,
+  .home-page *::before,
+  .home-page *::after {
+    scroll-behavior: auto !important;
+
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+
+    transition-duration: 0.01ms !important;
+  }
+}
+/* ==================================================
+   LumiA 共通ナビゲーション
+   ホーム画面・回答画面
+================================================== */
+
+.lumia-nav {
+  position: absolute;
+  top: 30px;
+  right: clamp(24px, 5vw, 76px);
+  z-index: 30;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: clamp(10px, 1.5vw, 22px);
+
+  max-width: calc(100% - 48px);
+  padding: 10px 18px;
+
+  background: rgba(255, 250, 239, 0.78);
+  border: 1px solid rgba(184, 135, 67, 0.35);
+  border-radius: 4px;
+  box-shadow: 0 3px 12px rgba(81, 69, 55, 0.06);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.lumia-nav__link {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 30px;
+  padding: 4px 2px;
+
+  color: var(--lumia-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.035em;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition:
+    color var(--lumia-transition-normal),
+    opacity var(--lumia-transition-normal);
+}
+
+.lumia-nav__link::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+
+  height: 1px;
+  background: var(--lumia-gold);
+
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--lumia-transition-normal);
+}
+
+.lumia-nav__link:hover {
+  color: var(--lumia-navy);
+}
+
+.lumia-nav__link:hover::after {
+  transform: scaleX(1);
+}
+
+.lumia-nav__link:focus-visible {
+  outline: 2px solid var(--lumia-navy);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.lumia-nav__link--future {
+  opacity: 0.72;
+}
+
+/* スマートフォン：横スクロール可能なナビゲーション */
+
+@media (max-width: 700px) {
+  .lumia-nav {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    left: 12px;
+
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 18px;
+
+    width: auto;
+    max-width: none;
+    padding: 8px 12px;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .lumia-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .lumia-nav__link {
+    flex: 0 0 auto;
+    font-size: 12px;
+  }
+}
+
+/* ==================================================
+   ナビゲーション表示時のスマートフォン調整
+================================================== */
+
+@media (max-width: 700px) {
+  .home-intro {
+    padding-top: 88px;
+  }
+}
