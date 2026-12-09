@@ -275,6 +275,7 @@
 
   overflow-wrap: anywhere;
 }
+
 /* ==================================================
    12. 質問入力欄
 ================================================== */
@@ -561,6 +562,7 @@
     font-size: 15px;
   }
 }
+
 /* ==================================================
    18. スマートフォン
 ================================================== */
@@ -765,6 +767,7 @@
     transition-duration: 0.01ms !important;
   }
 }
+
 /* ==================================================
    LumiA 共通ナビゲーション
    ホーム画面・回答画面
@@ -817,26 +820,41 @@
     opacity var(--lumia-transition-normal);
 }
 
+/* 下線の基本設定：Aboutページのデザインに統一 */
+
 .lumia-nav__link::after {
   content: "";
   position: absolute;
   right: 0;
-  bottom: 0;
+  bottom: 2px;
   left: 0;
 
-  height: 1px;
+  height: 2px;
+
   background: var(--lumia-gold);
+  border-radius: 2px;
 
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform var(--lumia-transition-normal);
 }
 
+/* マウスを合わせたとき：文字色だけ変更 */
+
 .lumia-nav__link:hover {
-  color: var(--lumia-navy);
+  color: #2c6388;
 }
 
-.lumia-nav__link:hover::after {
+/* 現在開いているページ */
+
+.lumia-nav__link--active {
+  color: var(--lumia-navy);
+  opacity: 1;
+}
+
+/* 現在地の下線を常時表示 */
+
+.lumia-nav__link--active::after {
   transform: scaleX(1);
 }
 
