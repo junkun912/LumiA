@@ -2,7 +2,7 @@
 ==================================================
 LumiA
 ファイル名：login.js
-バージョン：4.1
+バージョン：4.2
 
 【ファイル概要】
 LumiAログイン画面のJavaScript管理。
@@ -37,6 +37,8 @@ LumiAログイン画面のJavaScript管理。
 【変更履歴】
 v4.1：状態管理の宣言位置を修正
       必須HTML要素不足時のエラー処理に対応
+v4.2：ゲスト利用時のapp.js参照名を修正
+      window.LumiaAppに統一
 
 ==================================================
 */
@@ -434,6 +436,7 @@ export function initializeLoginPage() {
       // app.jsとの連携
       // --------------------------------------------
 
+      // app.jsで公開されている正しい名前を使用
       const app = window.LumiaApp;
 
       if (typeof app?.showHome !== "function") {

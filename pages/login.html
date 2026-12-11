@@ -47,6 +47,7 @@
 
     <!-- ログイン画面専用JavaScript -->
     <script type="module" src="../js/login.js"></script>
+
     <script>
       if (window.location.pathname === "/pages/login.html") {
         window.location.replace("/?page=login");
@@ -60,27 +61,6 @@
       <div class="login-screen__background" aria-hidden="true"></div>
 
       <div class="login-screen__overlay" aria-hidden="true"></div>
-
-      <!-- ページめくりアニメーション専用レイヤー -->
-      <div class="page-turn" aria-hidden="true" hidden>
-        <div class="page-turn__destination">
-          <iframe
-            class="page-turn__home-preview"
-            src="./home.html"
-            title="ホーム画面のプレビュー"
-            tabindex="-1"
-            aria-hidden="true"
-          ></iframe>
-        </div>
-
-        <div class="page-turn__sheet">
-          <div class="page-turn__front">
-            <div class="page-turn__front-image"></div>
-          </div>
-
-          <div class="page-turn__back"></div>
-        </div>
-      </div>
 
       <!-- 本の左右ページに合わせたコンテンツ -->
       <div class="login-book">
