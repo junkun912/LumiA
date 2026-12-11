@@ -228,10 +228,12 @@ class CorgiManager {
 }
 
 // ==================================================
-// 5. 共通インスタンス
+// 5. 画面ごとのコーギくん管理
 // ==================================================
 
-const corgiManager = new CorgiManager();
+// SPAで画面を切り替えても、画面ごとに別の画像要素を管理できるようにする。
+const corgiManagers = new WeakMap();
+let activeCorgiManager = null;
 
 // ==================================================
 // 6. 外部公開API
@@ -245,24 +247,58 @@ const corgiManager = new CorgiManager();
  * @returns {boolean} 初期化結果
  */
 export function initializeCorgi(element, initialState = "basic") {
-  return corgiManager.initialize(element, initialState);
+  if (!element || !(element instanceof HTMLImageElement)) {
+    console.error(
+      "LumiA: コーギくんの画像表示要素が正しく指定されていません。",
+    );
+
+    return false;
+  }
+
+  let manager = corgiManagers.get(element);
+
+  if (!manager) {
+    manager = new CorgiManager();
+    corgiManagers.set(element, manager);
+  }
+
+  activeCorgiManager = manager;
+
+  if (manager.isInitialized) {
+    return manager.setState(initialState);
+  }
+
+  return manager.initialize(element, initialState);
 }
 
 /**
  * コーギくんの表示状態を変更する。
  *
  * @param {string} state 表示する状態
+ * @param {HTMLImageElement|null} element 対象の画像要素
  * @returns {boolean} 切り替え処理の開始結果
  */
-export function setCorgiState(state) {
-  return corgiManager.setState(state);
+export function setCorgiState(state, element = null) {
+  const manager = element ? corgiManagers.get(element) : activeCorgiManager;
+
+  if (!manager) {
+    console.error("LumiA: コーギくんが初期化されていません。");
+    return false;
+  }
+
+  activeCorgiManager = manager;
+
+  return manager.setState(state);
 }
 
 /**
- * 現在表示している状態を取得する。
+ * 現在の状態を取得する。
  *
+ * @param {HTMLImageElement|null} element 対象の画像要素
  * @returns {string|null} 現在の状態
  */
-export function getCorgiState() {
-  return corgiManager.getState();
+export function getCorgiState(element = null) {
+  const manager = element ? corgiManagers.get(element) : activeCorgiManager;
+
+  return manager ? manager.getState() : null;
 }

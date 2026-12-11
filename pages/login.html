@@ -45,9 +45,13 @@
          JavaScript
     ================================================== -->
 
-
     <!-- ログイン画面専用JavaScript -->
     <script type="module" src="../js/login.js"></script>
+    <script>
+      if (window.location.pathname === "/pages/login.html") {
+        window.location.replace("/?page=login");
+      }
+    </script>
   </head>
 
   <body class="login-page">

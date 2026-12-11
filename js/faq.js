@@ -57,7 +57,7 @@ const elements = {
 // ==================================================
 
 let isNavigating = false;
-let isFaqPageInitialized = false;
+let initializedFaqPage = null;
 
 // ==================================================
 // 4. 初期化
@@ -71,28 +71,40 @@ if (document.readyState === "loading") {
   initializeFaqPage();
 }
 
-function initializeFaqPage() {
-  // 二重初期化を防止
-  if (isFaqPageInitialized) {
+export function initializeFaqPage() {
+  const currentFaqPage = document.querySelector(".faq-page");
+
+  if (!currentFaqPage) {
     return;
   }
+
+  // 同じ画面へのイベント二重登録を防止
+  if (initializedFaqPage === currentFaqPage) {
+    return;
+  }
+
+  isNavigating = false;
 
   try {
     // ----------------------------------------------
     // DOM要素の取得
     // ----------------------------------------------
 
-    elements.searchInput = document.querySelector("#faq-search-input");
+    elements.searchInput = currentFaqPage.querySelector("#faq-search-input");
 
-    elements.faqItems = Array.from(document.querySelectorAll(".faq-item"));
-
-    elements.categories = Array.from(
-      document.querySelectorAll(".faq-category"),
+    elements.faqItems = Array.from(
+      currentFaqPage.querySelectorAll(".faq-item"),
     );
 
-    elements.emptyMessage = document.querySelector("#faq-empty");
+    elements.categories = Array.from(
+      currentFaqPage.querySelectorAll(".faq-category"),
+    );
 
-    elements.errorContainer = document.querySelector("#faq-error-container");
+    elements.emptyMessage = currentFaqPage.querySelector("#faq-empty");
+
+    elements.errorContainer = currentFaqPage.querySelector(
+      "#faq-error-container",
+    );
 
     // ----------------------------------------------
     // 必要なHTML要素を確認
@@ -116,7 +128,7 @@ function initializeFaqPage() {
     setupEventListeners();
 
     // 初期化完了
-    isFaqPageInitialized = true;
+    initializedFaqPage = currentFaqPage;
   } catch (error) {
     console.error(
       "LumiA: FAQ画面の初期化に失敗しました。",
@@ -256,7 +268,7 @@ function handleSearch() {
 // 9. 質問選択
 // ==================================================
 
-function handleQuestionSelect(event) {
+async function handleQuestionSelect(event) {
   event.preventDefault();
 
   // ----------------------------------------------
@@ -307,7 +319,13 @@ function handleQuestionSelect(event) {
     // 保存成功後に回答画面へ移動
     // --------------------------------------------
 
-    window.location.href = ANSWER_PAGE_URL;
+    const app = window.LumiaApp;
+
+    if (typeof app?.showPage === "function") {
+      await app.showPage("answer");
+    } else {
+      window.location.href = ANSWER_PAGE_URL;
+    }
   } catch (error) {
     console.error(
       "LumiA: 質問内容を保存できませんでした。",

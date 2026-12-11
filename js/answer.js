@@ -33,7 +33,11 @@ ERROR      ：通信・システムなどのエラー
 "use strict";
 
 import { initializeCorgi, setCorgiState } from "./corgi.js";
-import { sendGuestQuestion, ApiError } from "./api.js";
+import {
+  sendSchoolQuestion,
+  sendGuestQuestion,
+  ApiError,
+} from "./api.js";
 
 // ==================================================
 // 1. 設定
@@ -72,6 +76,7 @@ const STORYBOOK_ERROR_OPTIONS = Object.freeze({
 // ==================================================
 
 const elements = {
+  screen: null,
   question: null,
   answerBody: null,
   references: null,
@@ -93,19 +98,32 @@ const elements = {
 // ==================================================
 
 let isGenerating = false;
-let isAnswerPageInitialized = false;
+let initializedAnswerScreen = null;
+let answerPageGenerationId = 0;
 
 // ==================================================
 // 4. 初期化
 // ==================================================
 
-function initializeAnswerPage() {
-  // 二重初期化を防止
-  if (isAnswerPageInitialized) {
+export function initializeAnswerPage() {
+  const currentScreen = document.querySelector(".answer-screen");
+
+  if (!currentScreen) {
     return;
   }
 
+  // 同じ画面への二重初期化を防止する。
+  // 新しい画面要素の場合は、再初期化する。
+  if (initializedAnswerScreen === currentScreen) {
+    return;
+  }
+
+  initializedAnswerScreen = currentScreen;
+  answerPageGenerationId += 1;
+  isGenerating = false;
+
   // DOM要素を取得
+  elements.screen = currentScreen;
   elements.question = document.querySelector("#answer-question");
   elements.answerBody = document.querySelector("#answer-body");
   elements.references = document.querySelector("#answer-references");
@@ -137,9 +155,6 @@ function initializeAnswerPage() {
     redirectToError("system");
     return;
   }
-
-  // 初期化済みにする
-  isAnswerPageInitialized = true;
 
   try {
     // コーギくん初期化
@@ -256,14 +271,14 @@ function setupEventListeners() {
   // ホームへ戻る
   if (elements.homeButton) {
     elements.homeButton.addEventListener("click", () => {
-      window.location.href = HOME_PAGE_URL;
+      navigateToPage("home", HOME_PAGE_URL);
     });
   }
 
   // 質問履歴へ移動
   if (elements.historyButton) {
     elements.historyButton.addEventListener("click", () => {
-      window.location.href = HISTORY_PAGE_URL;
+      navigateToPage("history", HISTORY_PAGE_URL);
     });
   }
 }
@@ -271,6 +286,21 @@ function setupEventListeners() {
 // ==================================================
 // 10. 追加質問処理
 // ==================================================
+
+function navigateToPage(pageName, fallbackUrl) {
+  const app = window.LumiaApp;
+
+  if (typeof app?.showPage === "function") {
+    app.showPage(pageName).catch((error) => {
+      console.error("LumiA: 画面遷移に失敗しました。", error);
+      redirectToError("system");
+    });
+
+    return;
+  }
+
+  window.location.href = fallbackUrl;
+}
 
 async function handleAdditionalQuestion(event) {
   event.preventDefault();
@@ -322,6 +352,7 @@ async function generateAnswer(question, options = {}) {
     return false;
   }
 
+  const generationId = answerPageGenerationId;
   isGenerating = true;
 
   try {
@@ -338,6 +369,14 @@ async function generateAnswer(question, options = {}) {
 
     // APIから回答を取得
     const result = await requestAnswer(question);
+
+    // 画面を離れた後に返ってきた古い結果は反映しない。
+    if (
+      generationId !== answerPageGenerationId ||
+      !elements.answerBody?.isConnected
+    ) {
+      return false;
+    }
 
     // 回答データの確認
     validateAnswerResult(result);
@@ -368,6 +407,14 @@ async function generateAnswer(question, options = {}) {
 
     return true;
   } catch (error) {
+    // 画面を離れた後に発生したエラーは、現在の画面に表示しない。
+    if (
+      generationId !== answerPageGenerationId ||
+      !elements.answerBody?.isConnected
+    ) {
+      return false;
+    }
+
     console.error(
       "LumiA: 回答の取得に失敗しました。",
       error?.name || "UnknownError",
@@ -379,10 +426,16 @@ async function generateAnswer(question, options = {}) {
 
     return false;
   } finally {
-    isGenerating = false;
+    // 古いリクエストが新しい画面の状態を変更しないようにする。
+    if (
+      generationId === answerPageGenerationId &&
+      elements.questionForm?.isConnected
+    ) {
+      isGenerating = false;
 
-    // 入力欄を再び有効にする
-    setQuestionFormDisabled(false);
+      // 入力欄を再び有効にする
+      setQuestionFormDisabled(false);
+    }
   }
 }
 
@@ -646,8 +699,22 @@ function clearPreviousAnswer() {
 // ==================================================
 
 async function requestAnswer(question) {
-  // ゲスト向け質問APIへ送信
-  return sendGuestQuestion(question);
+  const authMode = window.LumiaApp?.getAuthMode?.();
+
+  if (authMode === "school") {
+    return sendSchoolQuestion(question);
+  }
+
+  if (authMode === "guest") {
+    return sendGuestQuestion(question);
+  }
+
+  throw new ApiError(
+    "ログイン状態を確認できません。もう一度ログインしてください。",
+    401,
+    null,
+    "AUTH_REQUIRED",
+  );
 }
 
 // ==================================================

@@ -54,7 +54,12 @@ LumiAの目的・仕組み・特徴を説明するHTMLファイル。
     <!-- JavaScript -->
     <script src="../js/common.js" defer></script>
     <script src="../js/error-handler.js" defer></script>
-    <script src="../js/about.js" defer></script>
+    <script type="module" src="../js/about.js"></script>
+    <script>
+      if (window.location.pathname === "/pages/about.html") {
+        window.location.replace("/?page=about");
+      }
+    </script>
   </head>
 
   <body class="about-page">
@@ -77,23 +82,18 @@ LumiAの目的・仕組み・特徴を説明するHTMLファイル。
 
         <!-- ナビゲーション -->
         <nav class="about-header__navigation" aria-label="メインナビゲーション">
-          <a href="./home.html" class="about-header__link"> ホーム </a>
-
-          <a
+        <a href="./home.html" class="about-header__link"> ホーム </a>
+        <a href="./history.html" class="about-header__link"> 質問履歴 </a>
+        <a
             href="./about.html"
             class="about-header__link about-header__link--active"
             aria-current="page"
           >
             LumiAについて
           </a>
-
-          <a href="./faq.html" class="about-header__link"> よくある質問 </a>
-
-          <!-- 追加：質問履歴 -->
-          <a href="./history.html" class="about-header__link"> 質問履歴 </a>
-
-          <a href="./howto.html" class="about-header__link"> 使い方 </a>
-        </nav>
+        <a href="./howto.html" class="about-header__link"> 使い方 </a>
+        <a href="./faq.html" class="about-header__link"> よくある質問 </a>
+      </nav>
 
         <!-- モバイルメニューボタン -->
         <button
@@ -120,12 +120,10 @@ LumiAの目的・仕組み・特徴を説明するHTMLファイル。
         hidden
       >
         <a href="./home.html">ホーム</a>
-        <a href="./about.html" aria-current="page">LumiAについて</a>
-        <a href="./faq.html">よくある質問</a>
-
-        <!-- 追加：質問履歴 -->
         <a href="./history.html">質問履歴</a>
+        <a href="./about.html" aria-current="page">LumiAについて</a>
         <a href="./howto.html">使い方</a>
+        <a href="./faq.html">よくある質問</a>
       </nav>
 
       <!-- =========================================

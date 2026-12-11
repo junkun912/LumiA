@@ -1,0 +1,604 @@
+﻿/*
+==================================================
+LumiA
+ファイル名：logout.css
+
+共通ナビゲーション・ログアウトボタン
+ホーム・回答・質問履歴画面で使用
+==================================================
+*/
+
+/* ------------------------------------------
+   ホーム・回答画面：ヘッダー全体
+------------------------------------------ */
+
+.lumia-header-actions {
+  position: absolute;
+  top: 24px;
+  right: clamp(24px, 5vw, 76px);
+  z-index: 100;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+
+  width: max-content;
+  max-width: calc(100% - 48px);
+}
+
+/* ------------------------------------------
+   共通ナビゲーション
+------------------------------------------ */
+
+.lumia-header-actions .lumia-nav {
+  position: static;
+  inset: auto;
+  z-index: auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: clamp(12px, 1.5vw, 22px);
+
+  width: auto;
+  max-width: none;
+  padding: 9px 16px;
+
+  overflow: visible;
+
+  background: rgba(255, 250, 239, 0.94);
+  border: 1px solid rgba(184, 135, 67, 0.35);
+  border-radius: 6px;
+  box-shadow: 0 3px 14px rgba(81, 69, 55, 0.07);
+
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.lumia-nav__link {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------
+   ログアウトボタン
+------------------------------------------ */
+
+.lumia-logout-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 38px;
+  padding: 8px 17px;
+
+  border: 1px solid #174875;
+  border-radius: 6px;
+
+  background: #174875;
+  color: #fffaf0;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.lumia-logout-button:hover:not(:disabled) {
+  border-color: #b88743;
+  background: #245b84;
+  box-shadow: 0 3px 10px rgba(23, 72, 117, 0.16);
+  transform: translateY(-1px);
+}
+
+.lumia-logout-button:focus-visible {
+  outline: 2px solid #b88743;
+  outline-offset: 3px;
+}
+
+.lumia-logout-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+/* ------------------------------------------
+   質問履歴画面：ヘッダー
+------------------------------------------ */
+
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.history-header__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(14px, 2vw, 28px);
+
+  min-width: 0;
+  margin-left: auto;
+}
+
+.history-header__navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2vw, 28px);
+}
+
+.history-header__actions .lumia-logout-button {
+  margin-left: 0;
+}
+
+/* ------------------------------------------
+   タブレット
+------------------------------------------ */
+
+@media (max-width: 1000px) {
+  .lumia-header-actions {
+    right: 24px;
+    gap: 10px;
+  }
+
+  .lumia-header-actions .lumia-nav {
+    gap: 12px;
+    padding: 8px 12px;
+  }
+
+  .lumia-nav__link {
+    font-size: 12px;
+  }
+
+  .history-header__actions {
+    gap: 14px;
+  }
+
+  .history-header__navigation {
+    gap: 14px;
+  }
+}
+
+/* ------------------------------------------
+   スマートフォン：ホーム・回答画面
+------------------------------------------ */
+
+@media (max-width: 700px) {
+  .lumia-header-actions {
+    top: 10px;
+    right: 10px;
+    left: 10px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 7px;
+
+    width: auto;
+    max-width: none;
+  }
+
+  .lumia-header-actions .lumia-nav {
+    position: static;
+
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 18px;
+
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    padding: 7px 12px;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .lumia-header-actions .lumia-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .lumia-nav__link {
+    flex: 0 0 auto;
+    font-size: 12px;
+  }
+
+  .lumia-logout-button {
+    min-height: 32px;
+    padding: 6px 13px;
+    font-size: 11px;
+  }
+}
+
+/* ------------------------------------------
+   スマートフォン：質問履歴画面
+------------------------------------------ */
+
+@media (max-width: 768px) {
+  .history-header {
+    position: sticky;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .history-header__actions {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0;
+  }
+
+  .history-header__navigation {
+    display: none;
+  }
+
+  .history-header__actions .lumia-logout-button {
+    margin-left: auto;
+  }
+}
+
+/* ------------------------------------------
+   小型スマートフォン
+------------------------------------------ */
+
+@media (max-width: 420px) {
+  .history-header {
+    flex-wrap: nowrap;
+  }
+
+  .history-header__logo {
+    width: 105px;
+    max-width: 42%;
+  }
+
+  .history-header__actions {
+    flex: 1 1 auto;
+  }
+}
+
+/* ------------------------------------------
+   アニメーション軽減設定
+------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .lumia-logout-button {
+    transition: none;
+  }
+}
+
+/* 質問履歴ページではログアウトボタンを表示しない */
+.history-header__actions .lumia-logout-button {
+  display: none !important;
+}
+
+/* ==================================================
+   LumiA オリジナルログアウト確認モーダル
+================================================== */
+
+.lumia-logout-dialog {
+  box-sizing: border-box;
+  width: min(440px, calc(100% - 36px));
+  max-width: 440px;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(184, 135, 67, 0.38);
+  border-radius: 16px;
+  background: #fffaf0;
+  color: #263b4d;
+  box-shadow: 0 24px 70px rgba(18, 35, 50, 0.22);
+}
+
+.lumia-logout-dialog::backdrop {
+  background: rgba(20, 34, 48, 0.48);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.lumia-logout-dialog[open] {
+  animation: lumia-dialog-appear 0.24s ease-out;
+}
+
+.lumia-logout-dialog__inner {
+  padding: 36px 34px 30px;
+  text-align: center;
+}
+
+.lumia-logout-dialog__ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.lumia-logout-dialog__ornament > span:not(.lumia-logout-dialog__ornament-mark) {
+  width: 34px;
+  height: 1px;
+  background: #c49a5a;
+}
+
+.lumia-logout-dialog__ornament-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(184, 135, 67, 0.65);
+  border-radius: 50%;
+  color: #174875;
+  font-family: Georgia, serif;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.lumia-logout-dialog__eyebrow {
+  margin: 0 0 10px;
+  color: #a17a43;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.lumia-logout-dialog__title {
+  margin: 0;
+  color: #174875;
+  font-family: inherit;
+  font-size: clamp(20px, 4vw, 24px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+}
+
+.lumia-logout-dialog__description {
+  margin: 14px 0 28px;
+  color: #77736b;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.lumia-logout-dialog__actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.lumia-logout-dialog__button {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.lumia-logout-dialog__button:hover {
+  transform: translateY(-1px);
+}
+
+.lumia-logout-dialog__button:focus-visible {
+  outline: 2px solid #b88743;
+  outline-offset: 3px;
+}
+
+.lumia-logout-dialog__button--cancel {
+  border-color: rgba(23, 72, 117, 0.24);
+  background: #fffdf8;
+  color: #174875;
+}
+
+.lumia-logout-dialog__button--cancel:hover {
+  border-color: #174875;
+  background: #f3f0e8;
+}
+
+.lumia-logout-dialog__button--confirm {
+  border-color: #174875;
+  background: #174875;
+  color: #fffaf0;
+}
+
+.lumia-logout-dialog__button--confirm:hover {
+  border-color: #245b84;
+  background: #245b84;
+  box-shadow: 0 4px 12px rgba(23, 72, 117, 0.18);
+}
+
+@keyframes lumia-dialog-appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .lumia-logout-dialog__inner {
+    padding: 30px 22px 24px;
+  }
+
+  .lumia-logout-dialog__actions {
+    gap: 9px;
+  }
+
+  .lumia-logout-dialog__button {
+    min-height: 44px;
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lumia-logout-dialog[open],
+  .lumia-logout-dialog__button {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ==================================================
+   LumiA ヘッダー ログアウトボタン
+   Elegant Navy & Gold
+================================================== */
+
+.lumia-logout-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 44px;
+  padding: 10px 24px;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  background: #174875;
+  color: #fffaf0;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+
+  box-shadow: 0 2px 7px rgba(23, 56, 83, 0.12);
+
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    color 0.22s ease;
+}
+
+/* 記号・疑似アイコンを表示しない */
+.lumia-logout-button::before,
+.lumia-logout-button::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* ホバー */
+.lumia-logout-button:hover {
+  background: #245b84;
+  border-color: transparent;
+  color: #ffffff;
+
+  box-shadow:
+    0 3px 12px rgba(23, 56, 83, 0.18),
+    0 0 0 2px rgba(196, 154, 90, 0.10);
+}
+
+/* クリック */
+.lumia-logout-button:active {
+  background: #123d63;
+  box-shadow: 0 1px 4px rgba(23, 56, 83, 0.16);
+}
+
+/* キーボード操作 */
+.lumia-logout-button:focus-visible {
+  outline: 2px solid #c49a5a;
+  outline-offset: 3px;
+}
+
+/* スマートフォン */
+@media (max-width: 480px) {
+  .lumia-logout-button {
+    min-height: 40px;
+    padding: 8px 17px;
+    font-size: 12px;
+  }
+}
+
+
+/* ==================================================
+   LumiA ログアウトボタン・ホバー最終調整
+================================================== */
+
+.lumia-logout-button {
+  border-color: transparent !important;
+  outline: none;
+}
+
+.lumia-logout-button:hover {
+  background: #245b84 !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+
+  box-shadow: 0 3px 10px rgba(23, 56, 83, 0.18) !important;
+
+  transform: none !important;
+}
+
+.lumia-logout-button:active {
+  background: #123d63 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.lumia-logout-button:focus:not(:focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+
+/* ==================================================
+   LumiA ログアウトボタン・ナビゲーションサイズ統一
+================================================== */
+
+.lumia-logout-button {
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 12px 28px;
+  font-size: 14px;
+  line-height: 1.4;
+  border-radius: 8px;
+  align-self: center;
+}
+
+/* ホバー時もサイズ・位置を維持 */
+.lumia-logout-button:hover {
+  transform: none !important;
+  border-color: transparent !important;
+}
+
+/* スマートフォン */
+@media (max-width: 480px) {
+  .lumia-logout-button {
+    min-height: 42px;
+    padding: 9px 18px;
+    font-size: 12px;
+  }
+}

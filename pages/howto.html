@@ -27,7 +27,12 @@
     <!-- JavaScript -->
     <script src="../js/common.js" defer></script>
     <script src="../js/error-handler.js" defer></script>
-    <script src="../js/howto.js" defer></script>
+    <script type="module" src="../js/howto.js"></script>
+    <script>
+      if (window.location.pathname === "/pages/howto.html") {
+        window.location.replace("/?page=howto");
+      }
+    </script>
   </head>
 
   <body class="howto-page">
@@ -50,22 +55,18 @@
 
         <!-- PC版ナビゲーション -->
         <nav class="howto-header__navigation" aria-label="メインナビゲーション">
-          <a href="./home.html" class="howto-header__link"> ホーム </a>
-
-          <a href="./about.html" class="howto-header__link"> LumiAについて </a>
-
-          <a href="./faq.html" class="howto-header__link"> よくある質問 </a>
-
-          <a href="./history.html" class="howto-header__link"> 質問履歴 </a>
-
-          <a
+        <a href="./home.html" class="howto-header__link"> ホーム </a>
+        <a href="./history.html" class="howto-header__link"> 質問履歴 </a>
+        <a href="./about.html" class="howto-header__link"> LumiAについて </a>
+        <a
             href="./howto.html"
             class="howto-header__link howto-header__link--active"
             aria-current="page"
           >
             使い方
           </a>
-        </nav>
+        <a href="./faq.html" class="howto-header__link"> よくある質問 </a>
+      </nav>
       </header>
 
       <!-- =========================================
@@ -75,25 +76,21 @@
         <a href="./home.html" class="howto-mobile-navigation__link">
           <span>ホーム</span>
         </a>
-
-        <a href="./about.html" class="howto-mobile-navigation__link">
-          <span>LumiAについて</span>
-        </a>
-
-        <a href="./faq.html" class="howto-mobile-navigation__link">
-          <span>よくある質問</span>
-        </a>
-
         <a href="./history.html" class="howto-mobile-navigation__link">
           <span>質問履歴</span>
         </a>
-
+        <a href="./about.html" class="howto-mobile-navigation__link">
+          <span>LumiAについて</span>
+        </a>
         <a
           href="./howto.html"
           class="howto-mobile-navigation__link howto-mobile-navigation__link--active"
           aria-current="page"
         >
           <span>使い方</span>
+        </a>
+        <a href="./faq.html" class="howto-mobile-navigation__link">
+          <span>よくある質問</span>
         </a>
       </nav>
 

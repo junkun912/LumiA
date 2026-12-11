@@ -117,6 +117,11 @@ FAQの質問を固定回答するのではなく、
 
     <!-- FAQ画面専用JavaScript -->
     <script type="module" src="../js/faq.js"></script>
+    <script>
+      if (window.location.pathname === "/pages/faq.html") {
+        window.location.replace("/?page=faq");
+      }
+    </script>
   </head>
 
   <body class="faq-page">
@@ -138,49 +143,41 @@ FAQの質問を固定回答するのではなく、
 
         <!-- PC版ナビゲーション -->
         <nav class="faq-header__navigation" aria-label="メインナビゲーション">
-          <a href="./home.html" class="faq-header__link">ホーム</a>
-
-          <a href="./about.html" class="faq-header__link"> LumiAについて </a>
-
-          <a
+        <a href="./home.html" class="faq-header__link">ホーム</a>
+        <a href="./history.html" class="faq-header__link"> 質問履歴 </a>
+        <a href="./about.html" class="faq-header__link"> LumiAについて </a>
+        <a href="./howto.html" class="faq-header__link"> 使い方 </a>
+        <a
             href="./faq.html"
             class="faq-header__link faq-header__link--active"
             aria-current="page"
           >
             よくある質問
           </a>
-
-          <a href="./history.html" class="faq-header__link"> 質問履歴 </a>
-
-          <a href="./howto.html" class="faq-header__link"> 使い方 </a>
-        </nav>
+      </nav>
 
         <!-- モバイル専用ナビゲーション -->
         <nav class="faq-mobile-navigation" aria-label="モバイルナビゲーション">
-          <a href="./home.html" class="faq-mobile-navigation__link">
+        <a href="./home.html" class="faq-mobile-navigation__link">
             <span class="faq-mobile-navigation__label">ホーム</span>
           </a>
-
-          <a href="./about.html" class="faq-mobile-navigation__link">
+        <a href="./history.html" class="faq-mobile-navigation__link">
+            <span class="faq-mobile-navigation__label">質問履歴</span>
+          </a>
+        <a href="./about.html" class="faq-mobile-navigation__link">
             <span class="faq-mobile-navigation__label">LumiAについて</span>
           </a>
-
-          <a
+        <a href="./howto.html" class="faq-mobile-navigation__link">
+            <span class="faq-mobile-navigation__label">使い方</span>
+          </a>
+        <a
             href="./faq.html"
             class="faq-mobile-navigation__link faq-mobile-navigation__link--active"
             aria-current="page"
           >
             <span class="faq-mobile-navigation__label">よくある質問</span>
           </a>
-
-          <a href="./history.html" class="faq-mobile-navigation__link">
-            <span class="faq-mobile-navigation__label">質問履歴</span>
-          </a>
-
-          <a href="./howto.html" class="faq-mobile-navigation__link">
-            <span class="faq-mobile-navigation__label">使い方</span>
-          </a>
-        </nav>
+      </nav>
       </header>
 
       <!-- =========================================

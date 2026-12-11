@@ -114,24 +114,16 @@ const mockHistoryData = [
 // 3. DOM取得
 // ==================================================
 
-const historyList = document.getElementById("history-list");
-const historyCount = document.getElementById("history-count");
-
-const historySearchInput = document.getElementById("history-search-input");
-
-const historyFilterButtons = document.querySelectorAll(
-  ".history-filter__button",
-);
-
-const historyMore = document.getElementById("history-more");
-const historyMoreButton = document.getElementById("history-more-button");
-const historyMoreLabel = document.getElementById("history-more-label");
-
-const historyEmpty = document.getElementById("history-empty");
-const historyEmptyTitle = document.getElementById("history-empty-title");
-const historyEmptyDescription = document.getElementById(
-  "history-empty-description",
-);
+let historyList = null;
+let historyCount = null;
+let historySearchInput = null;
+let historyFilterButtons = [];
+let historyMore = null;
+let historyMoreButton = null;
+let historyMoreLabel = null;
+let historyEmpty = null;
+let historyEmptyTitle = null;
+let historyEmptyDescription = null;
 
 // ==================================================
 // 4. 状態管理
@@ -142,16 +134,49 @@ let historyData = [...mockHistoryData];
 let currentFilter = "all";
 let currentKeyword = "";
 let isShowingAll = false;
+let initializedHistoryScreen = null;
 
 // ==================================================
 // 5. 初期化
 // ==================================================
 
-function initializeHistory() {
+export function initializeHistory() {
+  const currentScreen = document.querySelector(".history-screen");
+
+  if (!currentScreen) {
+    return;
+  }
+
+  // 同じ画面へのイベント二重登録を防止する。
+  if (initializedHistoryScreen === currentScreen) {
+    return;
+  }
+
+  historyList = currentScreen.querySelector("#history-list");
+  historyCount = currentScreen.querySelector("#history-count");
+  historySearchInput = currentScreen.querySelector("#history-search-input");
+  historyFilterButtons = Array.from(
+    currentScreen.querySelectorAll(".history-filter__button"),
+  );
+  historyMore = currentScreen.querySelector("#history-more");
+  historyMoreButton = currentScreen.querySelector("#history-more-button");
+  historyMoreLabel = currentScreen.querySelector("#history-more-label");
+  historyEmpty = currentScreen.querySelector("#history-empty");
+  historyEmptyTitle = currentScreen.querySelector("#history-empty-title");
+  historyEmptyDescription = currentScreen.querySelector(
+    "#history-empty-description",
+  );
+
   if (!historyList || !historyCount || !historySearchInput || !historyEmpty) {
     console.error("LumiA: 質問履歴画面の必要なHTML要素が見つかりません。");
     return;
   }
+
+  initializedHistoryScreen = currentScreen;
+  historyData = [...mockHistoryData];
+  currentFilter = "all";
+  currentKeyword = "";
+  isShowingAll = false;
 
   setupSearch();
   setupFilter();
@@ -493,7 +518,6 @@ function updateEmptyState(totalCount) {
 // ==================================================
 // 17. 履歴一覧の描画
 // ==================================================
-
 
 function renderHistory() {
   if (!historyList) {

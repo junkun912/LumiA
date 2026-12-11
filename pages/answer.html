@@ -20,6 +20,14 @@
     <!-- CSS -->
     <link rel="stylesheet" href="../css/common.css" />
     <link rel="stylesheet" href="../css/answer.css" />
+    <link rel="stylesheet" href="../css/logout.css" />
+
+    <!-- 直接アクセス時はアプリ本体に戻し、メモリ内の認証状態を確認する。 -->
+    <script>
+      if (window.location.pathname === "/pages/answer.html") {
+        window.location.replace("/?page=answer");
+      }
+    </script>
 
     <!-- 共通JavaScript -->
     <script src="../js/common.js" defer></script>
@@ -34,7 +42,8 @@
       <div class="answer-screen__background" aria-hidden="true"></div>
 
       <!-- 共通ナビゲーション -->
-      <nav class="lumia-nav" aria-label="メインナビゲーション">
+      <div class="lumia-header-actions">
+        <nav class="lumia-nav" aria-label="メインナビゲーション">
         <a
           class="lumia-nav__link lumia-nav__link--active"
           href="./home.html"
@@ -42,15 +51,16 @@
         >
           ホーム
         </a>
-
-        <a class="lumia-nav__link" href="./about.html"> LumiAについて </a>
-
-        <a class="lumia-nav__link" href="./faq.html"> よくある質問 </a>
-
         <a class="lumia-nav__link" href="./history.html"> 質問履歴 </a>
-
+        <a class="lumia-nav__link" href="./about.html"> LumiAについて </a>
         <a class="lumia-nav__link" href="./howto.html"> 使い方 </a>
+        <a class="lumia-nav__link" href="./faq.html"> よくある質問 </a>
       </nav>
+
+        <button class="lumia-logout-button" type="button" data-lumia-logout>
+          ログアウト
+        </button>
+      </div>
 
       <!-- ヘッダー -->
       <header class="answer-header">

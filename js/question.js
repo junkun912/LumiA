@@ -49,7 +49,7 @@ let elements = {
 // 3. 初期化状態
 // ==================================================
 
-let isQuestionFormInitialized = false;
+let initializedQuestionForm = null;
 
 let isSubmitting = false;
 
@@ -58,8 +58,11 @@ let isSubmitting = false;
 // ==================================================
 
 export function initializeQuestionForm() {
-  // 二重初期化を防止
-  if (isQuestionFormInitialized) {
+  // 現在表示されているフォームを取得
+  const currentForm = document.querySelector("#home-question-form");
+
+  // 同じフォームへの二重初期化を防止
+  if (currentForm && initializedQuestionForm === currentForm) {
     return;
   }
 
@@ -82,7 +85,9 @@ export function initializeQuestionForm() {
   // 質問送信イベントを登録
   elements.form.addEventListener("submit", handleQuestionSubmit);
 
-  isQuestionFormInitialized = true;
+  // 新しいフォームとして初期化済み状態を記録
+  initializedQuestionForm = elements.form;
+  isSubmitting = false;
 }
 
 // ==================================================
@@ -106,14 +111,14 @@ function handleQuestionSubmit(event) {
   }
 
   // 質問内容の保存と画面遷移
-  saveQuestionAndNavigate(question);
+  void saveQuestionAndNavigate(question);
 }
 
 // ==================================================
 // 6. 質問内容の保存・画面遷移
 // ==================================================
 
-function saveQuestionAndNavigate(question) {
+async function saveQuestionAndNavigate(question) {
   // 送信中の二重操作を防止
   if (isSubmitting) {
     return;
@@ -133,8 +138,15 @@ function saveQuestionAndNavigate(question) {
       window.LumiAError.clearInline(elements.form);
     }
 
-    // 回答画面へ移動
-    window.location.href = ANSWER_PAGE_URL;
+    // SPAが利用できる場合は、ページ全体を再読み込みせずに移動する。
+    const app = window.LumiaApp;
+
+    if (typeof app?.showPage === "function") {
+      await app.showPage("answer");
+    } else {
+      // SPA外で利用された場合の代替動作
+      window.location.href = ANSWER_PAGE_URL;
+    }
   } catch (error) {
     console.error(
       "LumiA: 質問内容を保存できませんでした。",

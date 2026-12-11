@@ -667,7 +667,28 @@ export async function apiPost(path, body, options = {}) {
 }
 
 // ==================================================
-// 10. ゲスト向け質問送信
+// 10. 学校ログイン向け質問送信
+// ==================================================
+
+/**
+ * 学校ログインユーザーの質問をAI回答APIへ送信する。
+ * apiPostの既定設定により、アクセストークンを付与する。
+ *
+ * @param {string} question 質問内容
+ * @returns {Promise<object>} AI回答データ
+ */
+export async function sendSchoolQuestion(question) {
+  if (typeof question !== "string" || !question.trim()) {
+    throw new ApiError("質問内容を入力してください。", 0, null, "DATA");
+  }
+
+  return apiPost("questions", {
+    question: question.trim(),
+  });
+}
+
+// ==================================================
+// 11. ゲスト向け質問送信
 // ==================================================
 
 /**

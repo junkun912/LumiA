@@ -434,7 +434,7 @@ export function initializeLoginPage() {
       // app.jsとの連携
       // --------------------------------------------
 
-      const app = window.LumiAApp;
+      const app = window.LumiaApp;
 
       if (typeof app?.showHome !== "function") {
         console.error("LumiA: アプリ画面切り替え機能が利用できません。");
@@ -453,7 +453,7 @@ export function initializeLoginPage() {
       setPageControlsDisabled(true);
 
       try {
-        await app.showHome();
+        await app.showHome({ authMode: "guest" });
       } catch (error) {
         console.error("LumiA: ゲスト利用の画面切り替えに失敗しました。", error);
 

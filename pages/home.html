@@ -35,11 +35,17 @@
 
     <link rel="stylesheet" href="../css/common.css" />
     <link rel="stylesheet" href="../css/home.css" />
+    <link rel="stylesheet" href="../css/logout.css" />
 
-    <!-- ==================================================
-         JavaScript
-    ================================================== -->
+    <!-- SPAから読み込まれた場合、このscriptは実行されない。
+         直接アクセス時は認証状態を持つアプリ本体へ戻す。 -->
+    <script>
+      if (window.location.pathname === "/pages/home.html") {
+        window.location.replace("/?page=home");
+      }
+    </script>
 
+    <!-- JavaScript -->
     <script type="module" src="../js/home.js"></script>
   </head>
 
@@ -56,7 +62,8 @@
            共通ナビゲーション
       ================================================== -->
 
-      <nav class="lumia-nav" aria-label="メインナビゲーション">
+      <div class="lumia-header-actions">
+        <nav class="lumia-nav" aria-label="メインナビゲーション">
         <a
           class="lumia-nav__link lumia-nav__link--active"
           href="./home.html"
@@ -64,15 +71,16 @@
         >
           ホーム
         </a>
-
-        <a class="lumia-nav__link" href="./about.html"> LumiAについて </a>
-
-        <a class="lumia-nav__link" href="./faq.html"> よくある質問 </a>
-
         <a class="lumia-nav__link" href="./history.html"> 質問履歴 </a>
-
+        <a class="lumia-nav__link" href="./about.html"> LumiAについて </a>
         <a class="lumia-nav__link" href="./howto.html"> 使い方 </a>
+        <a class="lumia-nav__link" href="./faq.html"> よくある質問 </a>
       </nav>
+
+        <button class="lumia-logout-button" type="button" data-lumia-logout>
+          ログアウト
+        </button>
+      </div>
 
       <!-- ==================================================
            LumiAの本

@@ -23,6 +23,7 @@
     <!-- CSS -->
     <link rel="stylesheet" href="../css/common.css" />
     <link rel="stylesheet" href="../css/history.css" />
+    <link rel="stylesheet" href="../css/logout.css" />
 
     <!-- モバイル専用ナビゲーション -->
     <style>
@@ -82,6 +83,13 @@
       }
     </style>
 
+    <!-- 直接アクセス時はアプリ本体に戻し、メモリ内の認証状態を確認する。 -->
+    <script>
+      if (window.location.pathname === "/pages/history.html") {
+        window.location.replace("/?page=history");
+      }
+    </script>
+
     <!-- 共通JavaScript -->
     <script src="../js/common.js" defer></script>
     <script src="../js/error-handler.js" defer></script>
@@ -109,61 +117,58 @@
           <img src="../assets/images/icons/logo_main.png" alt="LumiA" />
         </a>
 
-        <!-- PC版ナビゲーション -->
+        <div class="history-header__actions">
         <nav
           class="history-header__navigation"
           aria-label="メインナビゲーション"
         >
-          <a href="./home.html" class="history-header__link"> ホーム </a>
-
-          <a href="./about.html" class="history-header__link">
-            LumiAについて
-          </a>
-
-          <a href="./faq.html" class="history-header__link"> よくある質問 </a>
-
-          <a
+        <a href="./home.html" class="history-header__link"> ホーム </a>
+        <a
             href="./history.html"
             class="history-header__link history-header__link--active"
             aria-current="page"
           >
             質問履歴
           </a>
+        <a href="./about.html" class="history-header__link">
+            LumiAについて
+          </a>
+        <a href="./howto.html" class="history-header__link"> 使い方 </a>
+        <a href="./faq.html" class="history-header__link"> よくある質問 </a>
+      </nav>
 
-          <a href="./howto.html" class="history-header__link"> 使い方 </a>
-        </nav>
+        <button class="lumia-logout-button" type="button" data-lumia-logout>
+          ログアウト
+        </button>
+        </div>
 
         <!-- モバイル専用ナビゲーション -->
         <nav
           class="history-mobile-navigation"
           aria-label="モバイルナビゲーション"
         >
-          <a href="./home.html" class="history-mobile-navigation__link">
+        <a href="./home.html" class="history-mobile-navigation__link">
             <span class="history-mobile-navigation__label">ホーム</span>
           </a>
-
-          <a href="./about.html" class="history-mobile-navigation__link">
-            <span class="history-mobile-navigation__label">
-              LumiAについて
-            </span>
-          </a>
-
-          <a href="./faq.html" class="history-mobile-navigation__link">
-            <span class="history-mobile-navigation__label"> よくある質問 </span>
-          </a>
-
-          <a
+        <a
             href="./history.html"
             class="history-mobile-navigation__link history-mobile-navigation__link--active"
             aria-current="page"
           >
             <span class="history-mobile-navigation__label"> 質問履歴 </span>
           </a>
-
-          <a href="./howto.html" class="history-mobile-navigation__link">
+        <a href="./about.html" class="history-mobile-navigation__link">
+            <span class="history-mobile-navigation__label">
+              LumiAについて
+            </span>
+          </a>
+        <a href="./howto.html" class="history-mobile-navigation__link">
             <span class="history-mobile-navigation__label">使い方</span>
           </a>
-        </nav>
+        <a href="./faq.html" class="history-mobile-navigation__link">
+            <span class="history-mobile-navigation__label"> よくある質問 </span>
+          </a>
+      </nav>
       </header>
 
       <!-- =========================================
