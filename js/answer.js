@@ -2,7 +2,7 @@
 ==================================================
 LumiA
 ファイル名：answer.js
-バージョン：v2.2
+バージョン：v2.3
 
 【ファイル概要】
 LumiAの回答画面に関するJavaScriptファイル。
@@ -10,7 +10,6 @@ LumiAの回答画面に関するJavaScriptファイル。
 【主な役割】
 ・質問内容の表示
 ・AI回答の表示
-・参照情報の表示
 ・追加質問処理
 ・回答生成中の状態管理
 ・共通エラー処理との連携
@@ -33,11 +32,7 @@ ERROR      ：通信・システムなどのエラー
 "use strict";
 
 import { initializeCorgi, setCorgiState } from "./corgi.js";
-import {
-  sendSchoolQuestion,
-  sendGuestQuestion,
-  ApiError,
-} from "./api.js";
+import { sendSchoolQuestion, sendGuestQuestion, ApiError } from "./api.js";
 
 // ==================================================
 // 1. 設定
@@ -79,8 +74,6 @@ const elements = {
   screen: null,
   question: null,
   answerBody: null,
-  references: null,
-  referencesList: null,
 
   questionForm: null,
   questionInput: null,
@@ -126,8 +119,6 @@ export function initializeAnswerPage() {
   elements.screen = currentScreen;
   elements.question = document.querySelector("#answer-question");
   elements.answerBody = document.querySelector("#answer-body");
-  elements.references = document.querySelector("#answer-references");
-  elements.referencesList = document.querySelector("#answer-references-list");
 
   elements.questionForm = document.querySelector("#answer-question-form");
   elements.questionInput = document.querySelector("#answer-question-input");
@@ -361,7 +352,7 @@ async function generateAnswer(question, options = {}) {
       throw new ApiError("質問内容を保存できませんでした。", 0, null, "DATA");
     }
 
-    // 前の回答・参考資料をクリア
+    // 前の回答をクリア
     clearPreviousAnswer();
 
     // 調べ中の状態へ切り替え
@@ -674,7 +665,7 @@ function setQuestionFormDisabled(disabled) {
 }
 
 // ==================================================
-// 19. 前の回答・参考資料をクリア
+// 19. 前の回答をクリア
 // ==================================================
 
 function clearPreviousAnswer() {
@@ -683,14 +674,6 @@ function clearPreviousAnswer() {
   // 既存のインラインエラーも削除
   if (window.LumiAError?.clearInline) {
     window.LumiAError.clearInline(elements.answerBody);
-  }
-
-  if (elements.referencesList) {
-    elements.referencesList.replaceChildren();
-  }
-
-  if (elements.references) {
-    elements.references.hidden = true;
   }
 }
 
@@ -725,87 +708,15 @@ function displayAnswer(result) {
   // 回答データの確認
   validateAnswerResult(result);
 
-  // AI回答を表示
+  // AI回答のみを表示
   elements.answerBody.textContent = result.answer;
-
-  // 参照資料を表示
-  displayReferences(result.citations || []);
 }
 
 // ==================================================
-// 22. 参照情報の表示
-// ==================================================
-
-function displayReferences(citations) {
-  if (!elements.references || !elements.referencesList) {
-    return;
-  }
-
-  elements.referencesList.replaceChildren();
-
-  if (!Array.isArray(citations) || citations.length === 0) {
-    elements.references.hidden = true;
-    return;
-  }
-
-  citations.forEach((citation) => {
-    if (!citation || typeof citation !== "object") {
-      return;
-    }
-
-    const item = document.createElement("li");
-
-    // S3 URIから資料名を取得
-    let title = "参照資料";
-
-    if (typeof citation.sourceUri === "string") {
-      const fileName = citation.sourceUri.split("/").pop();
-
-      if (fileName) {
-        try {
-          title = decodeURIComponent(fileName);
-        } catch {
-          title = fileName;
-        }
-      }
-    }
-
-    const titleElement = document.createElement("strong");
-
-    titleElement.textContent = title;
-
-    item.appendChild(titleElement);
-
-    // 参照箇所の抜粋
-    if (typeof citation.excerpt === "string" && citation.excerpt.trim()) {
-      const excerptElement = document.createElement("p");
-
-      excerptElement.textContent = citation.excerpt;
-
-      item.appendChild(excerptElement);
-    }
-
-    elements.referencesList.appendChild(item);
-  });
-
-  // 有効な参考資料がある場合だけ表示
-  elements.references.hidden = elements.referencesList.children.length === 0;
-}
-
-// ==================================================
-// 23. エラーの種類に応じた処理
+// 22. エラーの種類に応じた処理
 // ==================================================
 
 function showAnswerError(error, retryCallback, question) {
-  // 参考資料を非表示
-  if (elements.references) {
-    elements.references.hidden = true;
-  }
-
-  if (elements.referencesList) {
-    elements.referencesList.replaceChildren();
-  }
-
   // エラー状態へ切り替え
   setAnswerState(ANSWER_STATE.ERROR);
 
@@ -933,7 +844,7 @@ function showAnswerError(error, retryCallback, question) {
 }
 
 // ==================================================
-// 24. 共通エラー画面への遷移
+// 23. 共通エラー画面への遷移
 // ==================================================
 
 function redirectToError(type) {
@@ -947,7 +858,7 @@ function redirectToError(type) {
 }
 
 // ==================================================
-// 25. 共通インラインエラー表示
+// 24. 共通インラインエラー表示
 // ==================================================
 
 function showInlineError(message, retryCallback = null, options = {}) {
@@ -1066,7 +977,7 @@ function showInlineError(message, retryCallback = null, options = {}) {
 }
 
 // ==================================================
-// 26. 初期化処理の実行
+// 25. 初期化処理の実行
 // ==================================================
 
 if (document.readyState === "loading") {
