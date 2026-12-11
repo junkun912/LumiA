@@ -2,7 +2,7 @@
 ==================================================
 LumiA
 ファイル名：answer.js
-バージョン：v2.3
+バージョン：v2.4
 
 【ファイル概要】
 LumiAの回答画面に関するJavaScriptファイル。
@@ -25,6 +25,12 @@ LOADING    ：資料を確認中
 SUCCESS    ：回答できた
 UNANSWERED ：公開資料から回答を確認できなかった
 ERROR      ：通信・システムなどのエラー
+
+【v2.4 変更内容】
+・学校ログイン時の未回答判定を追加
+・reasonCode: INSUFFICIENT_INFORMATION に対応
+・ゲスト版の未回答表示を両方で共通利用
+・ゲスト版の表示内容は変更しない
 
 ==================================================
 */
@@ -53,8 +59,11 @@ const ANSWER_STATE = Object.freeze({
   ERROR: "error",
 });
 
-// APIの未回答メッセージ
+// ゲスト利用時の未回答メッセージ
 const UNANSWERED_MESSAGES = ["公開資料から確認できませんでした。"];
+
+// 学校ログイン時の未回答判定コード
+const UNANSWERED_REASON_CODES = ["INSUFFICIENT_INFORMATION"];
 
 // 絵本風エラー表示の共通設定
 // 通信・システムエラー専用
@@ -449,6 +458,24 @@ function isUnansweredResult(result) {
     return false;
   }
 
+  // ----------------------------------------------
+  // 学校ログイン時の未回答判定
+  // ----------------------------------------------
+
+  // Lambdaから返される未回答理由コードを確認する。
+  // API側でreasonCodeが返される場合は、回答文に依存せず判定する。
+  if (
+    typeof result.reasonCode === "string" &&
+    UNANSWERED_REASON_CODES.includes(result.reasonCode)
+  ) {
+    return true;
+  }
+
+  // ----------------------------------------------
+  // ゲスト利用時の未回答判定
+  // ----------------------------------------------
+
+  // ゲスト版の既存判定は変更しない。
   const answer = result.answer.replace(/\s+/g, "").trim();
 
   return UNANSWERED_MESSAGES.some((message) => {
