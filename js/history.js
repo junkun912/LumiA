@@ -1,29 +1,32 @@
 /*
 ==================================================
 LumiA
+
 ファイル名：history.js
 
 質問履歴画面専用JavaScript
 
 【主な機能】
-・質問履歴の表示
+・AWS APIから質問履歴を取得
 ・回答済み／未回答の絞り込み
 ・キーワード検索
 ・最初の5件表示
 ・すべて表示／5件に戻す
 ・履歴なし／検索結果なしの表示
 ・未回答理由の表示
-・次の質問への改善ヒント表示
+・API通信エラーの表示
 
-【現在の状態】
-・フロントエンド動作確認用の仮データを使用
-・AWS API未接続
-・AWS連携時はAPIのデータ形式に合わせて接続する
+【API】
+GET /history
 
+【認証】
+Cognitoアクセストークンを使用
 ==================================================
 */
 
 "use strict";
+
+import { apiGet, ApiError } from "./api.js";
 
 // ==================================================
 // 1. 設定
@@ -32,86 +35,7 @@ LumiA
 const HISTORY_DISPLAY_LIMIT = 5;
 
 // ==================================================
-// 2. 仮データ
-// ==================================================
-
-/*
-status:
-  answered   = 回答済み
-  unanswered = 未回答
-
-reasonCode:
-  insufficient_material = 資料不足
-  unclear_question      = 質問内容が曖昧
-  out_of_scope           = 対応範囲外
-  system_error           = システムエラー
-*/
-
-const mockHistoryData = [
-  {
-    id: "Q008",
-    question: "Amazon BedrockのKnowledge Basesについて教えてください。",
-    date: "2026-11-18 15:30",
-    status: "answered",
-  },
-  {
-    id: "Q007",
-    question: "AWS LambdaとAPI Gatewayの役割の違いは何ですか？",
-    date: "2026-11-18 13:15",
-    status: "answered",
-  },
-  {
-    id: "Q006",
-    question: "RAGの仕組みについて分かりやすく説明してください。",
-    date: "2026-11-17 16:40",
-    status: "answered",
-  },
-  {
-    id: "Q005",
-    question: "DynamoDBのGSIとは何ですか？",
-    date: "2026-11-17 10:20",
-    status: "unanswered",
-    reasonCode: "insufficient_material",
-    reasonTitle: "資料不足",
-    reason:
-      "登録されている学校資料から、質問に該当する情報を十分に見つけられませんでした。",
-    suggestion:
-      "「DynamoDBのGSIの仕組みを、具体例を使って説明してください」のように質問すると、回答できる可能性があります。",
-  },
-  {
-    id: "Q004",
-    question: "HTMLとCSSの役割の違いを教えてください。",
-    date: "2026-11-16 14:05",
-    status: "answered",
-  },
-  {
-    id: "Q003",
-    question: "JavaScriptの非同期処理について教えてください。",
-    date: "2026-11-15 11:30",
-    status: "answered",
-  },
-  {
-    id: "Q002",
-    question: "Amazon Cognitoの認証の仕組みを知りたいです。",
-    date: "2026-11-14 09:45",
-    status: "unanswered",
-    reasonCode: "unclear_question",
-    reasonTitle: "質問内容が曖昧",
-    reason:
-      "質問の対象や知りたい内容を特定できず、適切な回答を作成できませんでした。",
-    suggestion:
-      "「Amazon Cognitoのユーザー認証の流れを、ログインから認証完了まで順番に説明してください」のように、知りたい範囲を具体的にすると伝わりやすくなります。",
-  },
-  {
-    id: "Q001",
-    question: "AWS Amplify Hostingとは何ですか？",
-    date: "2026-11-13 16:10",
-    status: "answered",
-  },
-];
-
-// ==================================================
-// 3. DOM取得
+// 2. DOM取得
 // ==================================================
 
 let historyList = null;
@@ -124,12 +48,13 @@ let historyMoreLabel = null;
 let historyEmpty = null;
 let historyEmptyTitle = null;
 let historyEmptyDescription = null;
+let historyErrorContainer = null;
 
 // ==================================================
-// 4. 状態管理
+// 3. 状態管理
 // ==================================================
 
-let historyData = [...mockHistoryData];
+let historyData = [];
 
 let currentFilter = "all";
 let currentKeyword = "";
@@ -137,7 +62,7 @@ let isShowingAll = false;
 let initializedHistoryScreen = null;
 
 // ==================================================
-// 5. 初期化
+// 4. 初期化
 // ==================================================
 
 export function initializeHistory() {
@@ -147,7 +72,7 @@ export function initializeHistory() {
     return;
   }
 
-  // 同じ画面へのイベント二重登録を防止する。
+  // 同じ画面へのイベント二重登録を防止
   if (initializedHistoryScreen === currentScreen) {
     return;
   }
@@ -155,16 +80,24 @@ export function initializeHistory() {
   historyList = currentScreen.querySelector("#history-list");
   historyCount = currentScreen.querySelector("#history-count");
   historySearchInput = currentScreen.querySelector("#history-search-input");
+
   historyFilterButtons = Array.from(
     currentScreen.querySelectorAll(".history-filter__button"),
   );
+
   historyMore = currentScreen.querySelector("#history-more");
   historyMoreButton = currentScreen.querySelector("#history-more-button");
   historyMoreLabel = currentScreen.querySelector("#history-more-label");
+
   historyEmpty = currentScreen.querySelector("#history-empty");
   historyEmptyTitle = currentScreen.querySelector("#history-empty-title");
+
   historyEmptyDescription = currentScreen.querySelector(
     "#history-empty-description",
+  );
+
+  historyErrorContainer = currentScreen.querySelector(
+    "#history-error-container",
   );
 
   if (!historyList || !historyCount || !historySearchInput || !historyEmpty) {
@@ -173,7 +106,8 @@ export function initializeHistory() {
   }
 
   initializedHistoryScreen = currentScreen;
-  historyData = [...mockHistoryData];
+
+  historyData = [];
   currentFilter = "all";
   currentKeyword = "";
   isShowingAll = false;
@@ -182,11 +116,109 @@ export function initializeHistory() {
   setupFilter();
   setupMoreButton();
 
-  renderHistory();
+  // AWS APIから履歴を取得
+  loadHistory();
 }
 
 // ==================================================
-// 6. 検索機能
+// 5. AWS APIから履歴を取得
+// ==================================================
+
+async function loadHistory() {
+  if (!historyList) {
+    return;
+  }
+
+  historyList.setAttribute("aria-busy", "true");
+
+  hideHistoryError();
+
+  try {
+    const response = await apiGet("history");
+
+    if (!response || !Array.isArray(response.items)) {
+      throw new ApiError(
+        "履歴データの形式が正しくありません。",
+        0,
+        response,
+        "DATA",
+      );
+    }
+
+    historyData = response.items.map((item) => normalizeHistoryItem(item));
+
+    // 新しい履歴から順番に表示
+    historyData.sort((a, b) => b.createdAt - a.createdAt);
+
+    renderHistory();
+  } catch (error) {
+    console.error("LumiA: 質問履歴の取得に失敗しました。", error);
+
+    historyData = [];
+
+    renderHistory();
+
+    showHistoryError(getHistoryErrorMessage(error));
+  } finally {
+    historyList.setAttribute("aria-busy", "false");
+  }
+}
+
+// ==================================================
+// 6. APIレスポンスの変換
+// ==================================================
+
+function normalizeHistoryItem(item) {
+  if (!item || typeof item !== "object") {
+    throw new ApiError("履歴データの形式が正しくありません。", 0, item, "DATA");
+  }
+
+  const questionId = item.questionId;
+
+  if (typeof questionId !== "string" || !questionId.trim()) {
+    throw new ApiError("履歴IDを取得できませんでした。", 0, item, "DATA");
+  }
+
+  let status;
+
+  if (item.result === "SUCCESS") {
+    status = "answered";
+  } else if (item.result === "UNANSWERED") {
+    status = "unanswered";
+  } else {
+    throw new ApiError(
+      "履歴の回答状態を判定できませんでした。",
+      0,
+      item,
+      "DATA",
+    );
+  }
+
+  const createdAt = Number(item.createdAt);
+
+  if (!Number.isFinite(createdAt) || createdAt <= 0) {
+    throw new ApiError("履歴の日時を取得できませんでした。", 0, item, "DATA");
+  }
+
+  return {
+    id: questionId,
+    question: String(item.question ?? ""),
+    answer: item.answer ?? null,
+    answerId: item.answerId ?? null,
+    createdAt,
+    date: formatHistoryDate(createdAt),
+    status,
+
+    // APIから情報が返ってきた場合のみ使用
+    reasonCode: item.reasonCode ?? null,
+    reasonTitle: item.reasonTitle ?? null,
+    reason: item.reason ?? null,
+    suggestion: item.suggestion ?? null,
+  };
+}
+
+// ==================================================
+// 7. 検索機能
 // ==================================================
 
 function setupSearch() {
@@ -201,7 +233,7 @@ function setupSearch() {
 }
 
 // ==================================================
-// 7. 絞り込み機能
+// 8. 絞り込み機能
 // ==================================================
 
 function setupFilter() {
@@ -236,7 +268,7 @@ function setupFilter() {
 }
 
 // ==================================================
-// 8. すべて表示ボタン
+// 9. すべて表示ボタン
 // ==================================================
 
 function setupMoreButton() {
@@ -252,7 +284,7 @@ function setupMoreButton() {
 }
 
 // ==================================================
-// 9. 履歴データの絞り込み
+// 10. 履歴データの絞り込み
 // ==================================================
 
 function getFilteredHistory() {
@@ -280,7 +312,7 @@ function getFilteredHistory() {
 }
 
 // ==================================================
-// 10. HTMLエスケープ
+// 11. HTMLエスケープ
 // ==================================================
 
 function escapeHTML(value) {
@@ -298,15 +330,27 @@ function escapeHTML(value) {
 }
 
 // ==================================================
-// 11. 日付表示
+// 12. 日付表示
 // ==================================================
 
-function formatHistoryDate(dateValue) {
-  return escapeHTML(dateValue);
+function formatHistoryDate(timestamp) {
+  const date = new Date(timestamp * 1000);
+
+  if (Number.isNaN(date.getTime())) {
+    return "日時不明";
+  }
+
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+
+  return `${year}/${month}/${day} ${hours}:${minutes}`;
 }
 
 // ==================================================
-// 12. 未回答理由・改善ヒント生成
+// 13. 未回答理由・改善ヒント生成
 // ==================================================
 
 function createUnansweredDetails(item) {
@@ -314,77 +358,92 @@ function createUnansweredDetails(item) {
     return "";
   }
 
+  // APIから理由・ヒントが返っていない場合は表示しない
+  if (!item.reason && !item.suggestion && !item.reasonTitle) {
+    return "";
+  }
+
   const reasonTitle = item.reasonTitle || "回答できなかった理由";
 
-  const reason = item.reason
-    ? escapeHTML(item.reason)
-    : "回答できなかった理由の詳細は、現在確認できません。";
+  const reason = item.reason ? escapeHTML(item.reason) : "";
 
-  const suggestion = item.suggestion
-    ? escapeHTML(item.suggestion)
-    : "質問内容を少し具体的にして、もう一度質問してみてください。";
+  const suggestion = item.suggestion ? escapeHTML(item.suggestion) : "";
 
   return `
     <div class="history-item__details">
 
-      <section
-        class="history-item__reason"
-        aria-label="回答できなかった理由"
-      >
-        <div class="history-item__details-heading">
+      ${
+        reason || item.reasonTitle
+          ? `
+            <section
+              class="history-item__reason"
+              aria-label="回答できなかった理由"
+            >
+              <div class="history-item__details-heading">
+                <span
+                  class="history-item__details-icon"
+                  aria-hidden="true"
+                >
+                  !
+                </span>
 
-          <span
-            class="history-item__details-icon"
-            aria-hidden="true"
-          >
-            !
-          </span>
+                <h3 class="history-item__details-title">
+                  回答できなかった理由
+                </h3>
+              </div>
 
-          <h3 class="history-item__details-title">
-            回答できなかった理由
-          </h3>
+              <span class="history-item__reason-label">
+                ${escapeHTML(reasonTitle)}
+              </span>
 
-        </div>
+              ${
+                reason
+                  ? `
+                    <p class="history-item__details-text">
+                      ${reason}
+                    </p>
+                  `
+                  : ""
+              }
+            </section>
+          `
+          : ""
+      }
 
-        <span class="history-item__reason-label">
-          ${escapeHTML(reasonTitle)}
-        </span>
+      ${
+        suggestion
+          ? `
+            <section
+              class="history-item__suggestion"
+              aria-label="次の質問へのヒント"
+            >
+              <div class="history-item__details-heading">
+                <span
+                  class="history-item__suggestion-icon"
+                  aria-hidden="true"
+                >
+                  ?
+                </span>
 
-        <p class="history-item__details-text">
-          ${reason}
-        </p>
-      </section>
+                <h3 class="history-item__details-title">
+                  次の質問へのヒント
+                </h3>
+              </div>
 
-      <section
-        class="history-item__suggestion"
-        aria-label="次の質問へのヒント"
-      >
-        <div class="history-item__details-heading">
-
-          <span
-            class="history-item__suggestion-icon"
-            aria-hidden="true"
-          >
-            ?
-          </span>
-
-          <h3 class="history-item__details-title">
-            次の質問へのヒント
-          </h3>
-
-        </div>
-
-        <p class="history-item__details-text">
-          ${suggestion}
-        </p>
-      </section>
+              <p class="history-item__details-text">
+                ${suggestion}
+              </p>
+            </section>
+          `
+          : ""
+      }
 
     </div>
   `;
 }
 
 // ==================================================
-// 13. 履歴カード生成
+// 14. 履歴カード生成
 // ==================================================
 
 function createHistoryItem(item) {
@@ -399,13 +458,13 @@ function createHistoryItem(item) {
   const statusIcon = isAnswered
     ? ""
     : `
-    <span
-      class="history-item__status-icon"
-      aria-hidden="true"
-    >
-      !
-    </span>
-  `;
+      <span
+        class="history-item__status-icon"
+        aria-hidden="true"
+      >
+        !
+      </span>
+    `;
 
   const unansweredDetails = createUnansweredDetails(item);
 
@@ -422,7 +481,7 @@ function createHistoryItem(item) {
         <div class="history-item__meta">
 
           <time class="history-item__date">
-            ${formatHistoryDate(item.date)}
+            ${escapeHTML(item.date)}
           </time>
 
           <span class="history-item__status ${statusClass}">
@@ -445,7 +504,7 @@ function createHistoryItem(item) {
 }
 
 // ==================================================
-// 14. 履歴件数表示
+// 15. 履歴件数表示
 // ==================================================
 
 function updateHistoryCount(totalCount) {
@@ -453,7 +512,7 @@ function updateHistoryCount(totalCount) {
 }
 
 // ==================================================
-// 15. 展開ボタン表示
+// 16. 展開ボタン表示
 // ==================================================
 
 function updateMoreButton(totalCount) {
@@ -472,17 +531,15 @@ function updateMoreButton(totalCount) {
 
   if (isShowingAll) {
     historyMoreLabel.textContent = "5件に戻す";
-
     historyMoreButton.setAttribute("aria-expanded", "true");
   } else {
     historyMoreLabel.textContent = "すべて表示";
-
     historyMoreButton.setAttribute("aria-expanded", "false");
   }
 }
 
 // ==================================================
-// 16. 履歴なし・検索結果なし
+// 17. 履歴なし・検索結果なし
 // ==================================================
 
 function updateEmptyState(totalCount) {
@@ -516,7 +573,53 @@ function updateEmptyState(totalCount) {
 }
 
 // ==================================================
-// 17. 履歴一覧の描画
+// 18. エラー表示
+// ==================================================
+
+function showHistoryError(message) {
+  if (!historyErrorContainer) {
+    return;
+  }
+
+  historyErrorContainer.textContent = message;
+  historyErrorContainer.hidden = false;
+}
+
+function hideHistoryError() {
+  if (!historyErrorContainer) {
+    return;
+  }
+
+  historyErrorContainer.textContent = "";
+  historyErrorContainer.hidden = true;
+}
+
+function getHistoryErrorMessage(error) {
+  if (error instanceof ApiError) {
+    switch (error.code) {
+      case "AUTH_REQUIRED":
+        return "ログイン情報を確認できませんでした。再度ログインしてください。";
+
+      case "FORBIDDEN":
+        return "質問履歴を取得する権限がありません。";
+
+      case "NETWORK":
+      case "TIMEOUT":
+        return "通信に失敗しました。ネットワークを確認して、再度お試しください。";
+
+      case "DATA":
+        return "履歴データを正しく読み取れませんでした。";
+
+      default:
+        return error.message || "質問履歴を取得できませんでした。";
+    }
+  }
+
+  return "質問履歴を取得できませんでした。時間をおいて再度お試しください。";
+}
+
+// ==================================================
+// 19. 履歴一覧の描画
 // ==================================================
 
 function renderHistory() {
@@ -524,7 +627,6 @@ function renderHistory() {
     return;
   }
 
-  // 描画中であることを通知
   historyList.setAttribute("aria-busy", "true");
 
   try {
@@ -555,13 +657,12 @@ function renderHistory() {
     // 履歴がない場合は一覧を非表示
     historyList.hidden = totalCount === 0;
   } finally {
-    // 描画完了を通知
     historyList.setAttribute("aria-busy", "false");
   }
 }
 
 // ==================================================
-// 18. 初期化実行
+// 20. 初期化実行
 // ==================================================
 
 initializeHistory();
