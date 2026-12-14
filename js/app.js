@@ -164,7 +164,7 @@ function removePreviousPageStyles(activePageStyles, activeInlineStyles) {
  *
  * @param {Document} pageDocument 読み込んだHTML
  * @param {number} sequence 画面遷移番号
- * @returns {Promise<boolean>}
+ * @returns {Promise<{activePageStyles: Set<HTMLLinkElement>, activeInlineStyles: Set<HTMLStyleElement>} | null>}
  */
 async function loadPageStyles(pageDocument, sequence) {
   const activePageStyles = new Set();
@@ -185,7 +185,7 @@ async function loadPageStyles(pageDocument, sequence) {
     for (const sourceLink of styles) {
       if (sequence !== pageLoadSequence) {
         cleanupPendingStyles();
-        return false;
+        return null;
       }
 
       const href = sourceLink.getAttribute("href");
@@ -237,7 +237,7 @@ async function loadPageStyles(pageDocument, sequence) {
 
       if (sequence !== pageLoadSequence) {
         cleanupPendingStyles();
-        return false;
+        return null;
       }
 
       if (isCommonStyle) {
@@ -265,7 +265,7 @@ async function loadPageStyles(pageDocument, sequence) {
 
     if (sequence !== pageLoadSequence) {
       cleanupPendingStyles();
-      return false;
+      return null;
     }
 
     // 新しい画面のCSSを有効な状態にする。
@@ -277,10 +277,12 @@ async function loadPageStyles(pageDocument, sequence) {
       style.dataset.lumiaPageStyle = "true";
     });
 
-    // 最新の画面遷移だけが古いCSSを削除する。
-    removePreviousPageStyles(activePageStyles, activeInlineStyles);
-
-    return true;
+    // 古いCSSの削除は、遷移先HTMLを表示した後に行う。
+    // ここでは新しい画面のCSSを有効にするだけにする。
+    return {
+      activePageStyles,
+      activeInlineStyles,
+    };
   } catch (error) {
     cleanupPendingStyles();
     throw error;
@@ -473,9 +475,9 @@ async function loadPage(pageName) {
     const parser = new DOMParser();
     const pageDocument = parser.parseFromString(html, "text/html");
 
-    const stylesLoaded = await loadPageStyles(pageDocument, sequence);
+    const loadedStyles = await loadPageStyles(pageDocument, sequence);
 
-    if (!stylesLoaded || sequence !== pageLoadSequence) {
+    if (!loadedStyles || sequence !== pageLoadSequence) {
       return false;
     }
 
@@ -487,9 +489,17 @@ async function loadPage(pageName) {
 
     updatePageInformation(pageDocument);
 
+    // 遷移先のHTMLに切り替える。
     APP_ROOT.innerHTML = pageDocument.body.innerHTML;
     document.body.className = pageDocument.body.className;
     currentPage = pageName;
+
+    // 遷移先HTMLへの切り替えが完了してから、
+    // 前の画面のCSSを削除する。
+    removePreviousPageStyles(
+      loadedStyles.activePageStyles,
+      loadedStyles.activeInlineStyles,
+    );
 
     if (typeof window.LumiaInitializeCommonUI === "function") {
       window.LumiaInitializeCommonUI();
@@ -695,6 +705,7 @@ function showLogoutConfirmDialog() {
     cancelButton.focus();
   });
 }
+
 async function handleLogout(button) {
   if (logoutInProgress) {
     return;
