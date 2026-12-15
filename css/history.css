@@ -649,7 +649,7 @@ Storybook Library × Learning
 }
 
 /* ==================================================
-   13. 未回答理由・改善ヒント
+   13. 未回答理由・改善ヒント・AI回答
 ================================================== */
 
 .history-item__details {
@@ -664,6 +664,11 @@ Storybook Library × Learning
   padding-top: 18px;
 
   border-top: 1px solid rgb(184 135 67 / 20%);
+}
+
+/* hidden属性による非表示を優先 */
+.history-item__details[hidden] {
+  display: none !important;
 }
 
 /* 詳細パネル共通 */
@@ -776,6 +781,29 @@ Storybook Library × Learning
   font-weight: 500;
   line-height: 1.9;
   overflow-wrap: anywhere;
+}
+
+/* AI回答ボタン */
+
+.history-item__answer-area {
+  display: contents;
+}
+
+.history-item__answer-button {
+  cursor: pointer;
+}
+
+.history-item__answer-button:focus-visible {
+  outline: 3px solid rgb(44 99 136 / 25%);
+  outline-offset: 3px;
+}
+
+.history-item__answer-icon {
+  transition: transform var(--history-transition);
+}
+
+.history-item__answer-icon--open {
+  transform: rotate(180deg);
 }
 
 /* ==================================================

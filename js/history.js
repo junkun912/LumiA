@@ -36,6 +36,9 @@ import { apiGet, ApiError } from "./api.js";
 
 const HISTORY_DISPLAY_LIMIT = 5;
 
+// 公開検索確認コードの形式
+const PUBLIC_VERIFICATION_CODE_PATTERN = /\bLUMIA-[A-Z0-9]+-PUBLIC-\d+\b/gi;
+
 // ==================================================
 // 2. DOM取得
 // ==================================================
@@ -174,7 +177,24 @@ async function loadHistory() {
 }
 
 // ==================================================
-// 6. APIレスポンスの変換
+// 6. 公開検索確認コードの除外
+// ==================================================
+
+function removePublicVerificationCode(value) {
+  return (
+    String(value ?? "")
+      // 確認コードだけの行を削除
+      .replace(/^[ \t]*LUMIA-[A-Z0-9]+-PUBLIC-\d+[ \t]*$/gim, "")
+      // 文章中に含まれる確認コードも削除
+      .replace(PUBLIC_VERIFICATION_CODE_PATTERN, "")
+      // 不要な空行を整理
+      .replace(/\n{3,}/g, "\n\n")
+      .trim()
+  );
+}
+
+// ==================================================
+// 7. APIレスポンスの変換
 // ==================================================
 
 function normalizeHistoryItem(item) {
@@ -212,7 +232,11 @@ function normalizeHistoryItem(item) {
   return {
     id: questionId,
     question: String(item.question ?? ""),
-    answer: item.answer ?? null,
+
+    // 公開検索確認コードを除外した回答本文
+    answer:
+      item.answer == null ? null : removePublicVerificationCode(item.answer),
+
     answerId: item.answerId ?? null,
     createdAt,
     date: formatHistoryDate(createdAt),
@@ -227,7 +251,7 @@ function normalizeHistoryItem(item) {
 }
 
 // ==================================================
-// 7. 検索機能
+// 8. 検索機能
 // ==================================================
 
 function setupSearch() {
@@ -242,7 +266,7 @@ function setupSearch() {
 }
 
 // ==================================================
-// 8. 絞り込み機能
+// 9. 絞り込み機能
 // ==================================================
 
 function setupFilter() {
@@ -277,7 +301,7 @@ function setupFilter() {
 }
 
 // ==================================================
-// 9. すべて表示ボタン
+// 10. すべて表示ボタン
 // ==================================================
 
 function setupMoreButton() {
@@ -293,7 +317,7 @@ function setupMoreButton() {
 }
 
 // ==================================================
-// 10. AI回答のアコーディオン
+// 11. AI回答のアコーディオン
 // ==================================================
 
 function setupAnswerToggle() {
@@ -303,7 +327,12 @@ function setupAnswerToggle() {
 
   // イベント委譲により、再描画後も動作させる
   historyList.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-history-answer-toggle]");
+    const target =
+      event.target instanceof Element
+        ? event.target
+        : event.target.parentElement;
+
+    const button = target?.closest("[data-history-answer-toggle]");
 
     if (!button || !historyList.contains(button)) {
       return;
@@ -327,7 +356,7 @@ function setupAnswerToggle() {
 }
 
 // ==================================================
-// 11. 履歴データの絞り込み
+// 12. 履歴データの絞り込み
 // ==================================================
 
 function getFilteredHistory() {
@@ -356,7 +385,7 @@ function getFilteredHistory() {
 }
 
 // ==================================================
-// 12. HTMLエスケープ
+// 13. HTMLエスケープ
 // ==================================================
 
 function escapeHTML(value) {
@@ -374,7 +403,7 @@ function escapeHTML(value) {
 }
 
 // ==================================================
-// 13. 回答パネルID生成
+// 14. 回答パネルID生成
 // ==================================================
 
 function createAnswerPanelId(questionId) {
@@ -384,7 +413,7 @@ function createAnswerPanelId(questionId) {
 }
 
 // ==================================================
-// 14. 日付表示
+// 15. 日付表示
 // ==================================================
 
 function formatHistoryDate(timestamp) {
@@ -404,7 +433,7 @@ function formatHistoryDate(timestamp) {
 }
 
 // ==================================================
-// 15. 未回答理由・改善ヒント生成
+// 16. 未回答理由・改善ヒント生成
 // ==================================================
 
 function createUnansweredDetails(item) {
@@ -497,7 +526,7 @@ function createUnansweredDetails(item) {
 }
 
 // ==================================================
-// 16. AI回答パネル生成
+// 17. AI回答パネル生成
 // ==================================================
 
 function createAnswerDetails(item) {
@@ -584,7 +613,7 @@ function createAnswerDetails(item) {
 }
 
 // ==================================================
-// 17. 履歴カード生成
+// 18. 履歴カード生成
 // ==================================================
 
 function createHistoryItem(item) {
@@ -647,7 +676,7 @@ function createHistoryItem(item) {
 }
 
 // ==================================================
-// 18. 履歴件数表示
+// 19. 履歴件数表示
 // ==================================================
 
 function updateHistoryCount(totalCount) {
@@ -655,7 +684,7 @@ function updateHistoryCount(totalCount) {
 }
 
 // ==================================================
-// 19. 展開ボタン表示
+// 20. 展開ボタン表示
 // ==================================================
 
 function updateMoreButton(totalCount) {
@@ -682,7 +711,7 @@ function updateMoreButton(totalCount) {
 }
 
 // ==================================================
-// 20. 履歴なし・検索結果なし
+// 21. 履歴なし・検索結果なし
 // ==================================================
 
 function updateEmptyState(totalCount) {
@@ -716,7 +745,7 @@ function updateEmptyState(totalCount) {
 }
 
 // ==================================================
-// 21. エラー表示
+// 22. エラー表示
 // ==================================================
 
 function showHistoryError(message) {
@@ -762,7 +791,7 @@ function getHistoryErrorMessage(error) {
 }
 
 // ==================================================
-// 22. 履歴一覧の描画
+// 23. 履歴一覧の描画
 // ==================================================
 
 function renderHistory() {
@@ -812,7 +841,7 @@ function renderHistory() {
 }
 
 // ==================================================
-// 23. 初期化実行
+// 24. 初期化実行
 // ==================================================
 
 initializeHistory();
