@@ -8,11 +8,13 @@ LumiA Webアプリ全体の起動入口となるHTMLファイル。
 
 【主な役割】
 ・LumiAアプリの起動
+・LumiA専用ローディング画面の表示
 ・JavaScriptによる画面表示領域の提供
 ・アプリ全体の共通設定
 ・app.jsへの処理引き継ぎ
 
 【関連ファイル】
+・css/common.css
 ・js/app.js
 ・js/auth.js
 ・pages/login.html
@@ -20,9 +22,9 @@ LumiA Webアプリ全体の起動入口となるHTMLファイル。
 
 【注意】
 ・画面の表示や切り替えはapp.jsで管理する。
-・ログイン画面を初期表示とする。
+・初期表示はLumiA専用ローディング画面とする。
+・アプリの起動完了後、app.jsがログイン画面等へ切り替える。
 ・認証トークンはブラウザのメモリ上で管理する。
-・ページ全体の再読み込みによる認証状態の消失に注意する。
 ==================================================
 -->
 
@@ -32,16 +34,85 @@ LumiA Webアプリ全体の起動入口となるHTMLファイル。
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <meta name="theme-color" content="#f8f6ef" />
+    <meta name="theme-color" content="#f5e6c9" />
+
+    <meta name="description" content="津高技専用AI学校アシスタント LumiA" />
+
+    <link
+      rel="icon"
+      type="image/png"
+      href="/assets/images/icons/favicon_master.png"
+    />
+
+    <!-- 共通CSS -->
+    <link rel="stylesheet" href="/css/common.css" />
 
     <base href="/pages/" />
 
     <title>LumiA</title>
   </head>
+
   <body>
     <!-- アプリ画面表示領域 -->
     <div id="app">
-      <p>LumiAを起動しています……</p>
+      <!-- ==================================================
+           LumiA 起動画面
+      ================================================== -->
+
+      <div
+        class="lumia-startup"
+        role="status"
+        aria-live="polite"
+        aria-label="LumiAを起動しています"
+      >
+        <!-- 背景装飾 -->
+        <div class="lumia-startup__background" aria-hidden="true">
+          <span class="lumia-startup__orb lumia-startup__orb--one"></span>
+          <span class="lumia-startup__orb lumia-startup__orb--two"></span>
+          <span class="lumia-startup__orb lumia-startup__orb--three"></span>
+        </div>
+
+        <!-- メインコンテンツ -->
+        <div class="lumia-startup__content">
+          <!-- ブランドロゴ -->
+          <div class="lumia-startup__logo">
+            <img
+              src="/assets/images/icons/logo_main.png"
+              alt="LumiA"
+              width="320"
+              height="160"
+              fetchpriority="high"
+            />
+          </div>
+
+          <!-- ブランドメッセージ -->
+          <p class="lumia-startup__eyebrow">LEARNING × AI ASSISTANT</p>
+
+          <div class="lumia-startup__divider" aria-hidden="true">
+            <span></span>
+            <span class="lumia-startup__divider-mark">✦</span>
+            <span></span>
+          </div>
+
+          <!-- 読み込みメッセージ -->
+          <h1 class="lumia-startup__title">学びの扉をひらいています</h1>
+
+          <p class="lumia-startup__description">
+            LumiAを準備しています。
+            <br />
+            しばらくお待ちください。
+          </p>
+
+          <!-- ローディングアニメーション -->
+          <div class="lumia-startup__loader" aria-hidden="true">
+            <span class="lumia-startup__loader-dot"></span>
+            <span class="lumia-startup__loader-dot"></span>
+            <span class="lumia-startup__loader-dot"></span>
+          </div>
+
+          <p class="lumia-startup__footer">YOUR LEARNING JOURNEY STARTS HERE</p>
+        </div>
+      </div>
     </div>
 
     <!-- アプリ制御 -->

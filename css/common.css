@@ -109,8 +109,6 @@ body {
    3. 見出し・文章
 ================================================== */
 
-/* 見出し */
-
 h1,
 h2,
 h3,
@@ -127,8 +125,6 @@ h6 {
   overflow-wrap: break-word;
 }
 
-/* 段落 */
-
 p {
   margin-top: 0;
 
@@ -136,8 +132,6 @@ p {
   line-break: strict;
   overflow-wrap: break-word;
 }
-
-/* リスト */
 
 li,
 dd,
@@ -147,14 +141,10 @@ dt {
   overflow-wrap: break-word;
 }
 
-/* 補足文字 */
-
 small {
   font-size: 0.875em;
   line-height: inherit;
 }
-
-/* 強調文字 */
 
 strong {
   font-weight: 700;
@@ -250,19 +240,6 @@ select:focus-visible {
    9. 共通の改行・折り返し補正
 ================================================== */
 
-/*
-  日本語の文章に共通適用する設定。
-
-  word-break: normal
-  → 不必要な文字分割を抑える。
-
-  line-break: strict
-  → 日本語の句読点・括弧などの禁則処理。
-
-  overflow-wrap: break-word
-  → 長い英数字などのはみ出しを防ぐ。
-*/
-
 :where(p, li, dd, dt, blockquote, figcaption, h1, h2, h3, h4, h5, h6) {
   word-break: normal;
   line-break: strict;
@@ -279,23 +256,10 @@ select:focus-visible {
    10. 意味のつながる語句の改行制御
 ================================================== */
 
-/*
-  文章の意味がつながる語句を
-  途中で改行させたくない場合に使用する。
-
-  使用例：
-  <span class="lumia-no-break">ことが</span>
-
-  ※語句が長すぎる場合は、
-    表示幅に収まらなくなるため注意。
-*/
-
 .lumia-no-break {
   display: inline-block;
   white-space: nowrap;
 }
-
-/* 短い見出しなどのバランス調整 */
 
 .lumia-text-balance {
   text-wrap: balance;
@@ -304,8 +268,6 @@ select:focus-visible {
 /* ==================================================
    11. 共通アクセシビリティ
 ================================================== */
-
-/* 視覚的に隠し、読み上げには残す */
 
 .visually-hidden {
   position: absolute;
@@ -334,8 +296,6 @@ select:focus-visible {
   transition: opacity var(--lumia-transition-normal);
 }
 
-/* キャラクター切り替え中 */
-
 .home-intro__mascot.is-changing,
 .login-mascot.is-changing,
 .corgi-character.is-changing {
@@ -345,8 +305,6 @@ select:focus-visible {
 /* ==================================================
    13. 共通インラインエラー
 ================================================== */
-
-/* エラー表示エリア */
 
 .lumia-inline-error {
   display: flex;
@@ -371,8 +329,6 @@ select:focus-visible {
   overflow-wrap: break-word;
 }
 
-/* エラータイトル */
-
 .lumia-inline-error__title {
   margin: 0;
 
@@ -382,8 +338,6 @@ select:focus-visible {
   font-weight: 700;
   line-height: 1.6;
 }
-
-/* エラーメッセージ */
 
 .lumia-inline-error__message {
   margin: 0;
@@ -395,8 +349,6 @@ select:focus-visible {
   line-break: strict;
   overflow-wrap: break-word;
 }
-
-/* エラー補足説明 */
 
 .lumia-inline-error__description {
   margin: 0;
@@ -411,8 +363,6 @@ select:focus-visible {
   overflow-wrap: break-word;
 }
 
-/* 注意書き */
-
 .lumia-inline-error__note {
   margin: 0;
 
@@ -421,8 +371,6 @@ select:focus-visible {
   font-size: 0.8rem;
   line-height: 1.7;
 }
-
-/* 再試行ボタン */
 
 .lumia-inline-error__retry {
   align-self: flex-start;
@@ -447,21 +395,15 @@ select:focus-visible {
     opacity var(--lumia-transition-fast);
 }
 
-/* マウス操作時 */
-
 .lumia-inline-error__retry:hover:not(:disabled) {
   background: #fce9e2;
   border-color: #c98f7f;
 }
 
-/* キーボード操作時 */
-
 .lumia-inline-error__retry:focus-visible {
   outline: 2px solid var(--lumia-navy);
   outline-offset: 3px;
 }
-
-/* 再試行中 */
 
 .lumia-inline-error__retry:disabled {
   cursor: not-allowed;
@@ -519,5 +461,417 @@ select:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ==================================================
+   16. LumiA専用ローディング画面
+================================================== */
+
+/*
+  起動時だけ表示する専用画面。
+
+  app.jsが#appの中身を置き換えると、
+  この画面と専用スタイルは自然に表示対象から外れる。
+*/
+
+/* 起動画面全体 */
+
+.lumia-startup {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+
+  padding: 40px 24px;
+
+  overflow: hidden;
+
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(250, 244, 231, 0.94) 38%,
+    rgba(245, 230, 201, 1) 100%
+  );
+
+  color: var(--lumia-text);
+
+  text-align: center;
+}
+
+/* 背景装飾 */
+
+.lumia-startup__background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  overflow: hidden;
+
+  pointer-events: none;
+}
+
+/* 背景の光 */
+
+.lumia-startup__orb {
+  position: absolute;
+
+  display: block;
+
+  border-radius: 50%;
+
+  filter: blur(2px);
+
+  animation: lumia-startup-float 8s ease-in-out infinite;
+}
+
+.lumia-startup__orb--one {
+  top: 12%;
+  left: 13%;
+
+  width: 180px;
+  height: 180px;
+
+  background: radial-gradient(
+    circle,
+    rgba(220, 236, 243, 0.7),
+    rgba(220, 236, 243, 0)
+  );
+}
+
+.lumia-startup__orb--two {
+  right: 10%;
+  bottom: 12%;
+
+  width: 240px;
+  height: 240px;
+
+  background: radial-gradient(
+    circle,
+    rgba(233, 154, 67, 0.15),
+    rgba(233, 154, 67, 0)
+  );
+
+  animation-delay: -3s;
+}
+
+.lumia-startup__orb--three {
+  top: 58%;
+  left: 5%;
+
+  width: 110px;
+  height: 110px;
+
+  background: radial-gradient(
+    circle,
+    rgba(228, 240, 231, 0.75),
+    rgba(228, 240, 231, 0)
+  );
+
+  animation-delay: -5s;
+}
+
+/* メインコンテンツ */
+
+.lumia-startup__content {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+  max-width: 480px;
+
+  animation: lumia-startup-appear 900ms ease both;
+}
+
+/* LumiAロゴ */
+
+.lumia-startup__logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: min(280px, 72vw);
+  min-height: 100px;
+
+  margin-bottom: 16px;
+
+  animation: lumia-startup-logo 5s ease-in-out infinite;
+}
+
+.lumia-startup__logo img {
+  display: block;
+
+  width: 100%;
+  max-width: 280px;
+  max-height: 150px;
+
+  object-fit: contain;
+}
+
+/* ブランド説明 */
+
+.lumia-startup__eyebrow {
+  margin: 0;
+
+  color: var(--lumia-blue);
+
+  font-size: 0.7rem;
+  font-weight: 700;
+
+  letter-spacing: 0.24em;
+}
+
+/* 飾り線 */
+
+.lumia-startup__divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  width: 160px;
+
+  margin: 25px 0 27px;
+}
+
+.lumia-startup__divider span:not(.lumia-startup__divider-mark) {
+  flex: 1;
+
+  height: 1px;
+
+  background: linear-gradient(90deg, transparent, var(--lumia-gold));
+}
+
+.lumia-startup__divider span:last-child {
+  transform: rotate(180deg);
+}
+
+.lumia-startup__divider-mark {
+  color: var(--lumia-orange);
+
+  font-size: 15px;
+
+  animation: lumia-startup-sparkle 3s ease-in-out infinite;
+}
+
+/* メインメッセージ */
+
+.lumia-startup__title {
+  margin: 0;
+
+  color: var(--lumia-navy);
+
+  font-size: clamp(1.25rem, 4vw, 1.55rem);
+  font-weight: 700;
+
+  letter-spacing: 0.08em;
+
+  line-height: 1.6;
+}
+
+.lumia-startup__description {
+  margin: 14px 0 0;
+
+  color: var(--lumia-text-muted);
+
+  font-size: 0.9rem;
+  line-height: 1.9;
+
+  letter-spacing: 0.04em;
+}
+
+/* ローディングドット */
+
+.lumia-startup__loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+
+  margin-top: 32px;
+}
+
+.lumia-startup__loader-dot {
+  display: block;
+
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+
+  background: var(--lumia-blue);
+
+  animation: lumia-startup-loading 1.4s ease-in-out infinite;
+}
+
+.lumia-startup__loader-dot:nth-child(2) {
+  background: var(--lumia-orange);
+
+  animation-delay: 180ms;
+}
+
+.lumia-startup__loader-dot:nth-child(3) {
+  background: var(--lumia-gold);
+
+  animation-delay: 360ms;
+}
+
+/* フッター */
+
+.lumia-startup__footer {
+  margin: 32px 0 0;
+
+  color: rgba(148, 131, 109, 0.8);
+
+  font-size: 0.6rem;
+  font-weight: 600;
+
+  letter-spacing: 0.18em;
+}
+
+/* ==================================================
+   17. ローディングアニメーション
+================================================== */
+
+/* 起動画面のフェードイン */
+
+@keyframes lumia-startup-appear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ロゴの浮遊 */
+
+@keyframes lumia-startup-logo {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+/* 背景の光 */
+
+@keyframes lumia-startup-float {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0.65;
+  }
+
+  50% {
+    transform: translate(12px, -18px);
+    opacity: 1;
+  }
+}
+
+/* 飾りの輝き */
+
+@keyframes lumia-startup-sparkle {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.85) rotate(0deg);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.2) rotate(45deg);
+  }
+}
+
+/* ローディングドット */
+
+@keyframes lumia-startup-loading {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(-7px);
+  }
+}
+
+/* ==================================================
+   18. ローディング画面のスマートフォン対応
+================================================== */
+
+@media (max-width: 600px) {
+  .lumia-startup {
+    padding: 32px 20px;
+  }
+
+  .lumia-startup__logo {
+    width: min(240px, 72vw);
+    min-height: 85px;
+  }
+
+  .lumia-startup__divider {
+    margin: 21px 0 23px;
+  }
+
+  .lumia-startup__description {
+    font-size: 0.85rem;
+  }
+
+  .lumia-startup__orb--one {
+    top: 8%;
+    left: -18%;
+
+    width: 150px;
+    height: 150px;
+  }
+
+  .lumia-startup__orb--two {
+    right: -20%;
+    bottom: 8%;
+
+    width: 190px;
+    height: 190px;
+  }
+
+  .lumia-startup__footer {
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+  }
+}
+
+/* ==================================================
+   19. ローディング画面の動きを抑える設定
+================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .lumia-startup__content,
+  .lumia-startup__logo,
+  .lumia-startup__orb,
+  .lumia-startup__divider-mark,
+  .lumia-startup__loader-dot {
+    animation: none !important;
   }
 }
