@@ -14,13 +14,15 @@ LumiA
 ・すべて表示／5件に戻す
 ・履歴なし／検索結果なしの表示
 ・未回答理由の表示
+・次の質問への改善ヒント表示
+・回答済みカードのAI回答アコーディオン表示
 ・API通信エラーの表示
 
 【API】
 GET /history
 
 【認証】
-Cognitoアクセストークンを使用
+学校の共通認証アクセストークンを使用
 ==================================================
 */
 
@@ -59,6 +61,10 @@ let historyData = [];
 let currentFilter = "all";
 let currentKeyword = "";
 let isShowingAll = false;
+
+// 展開中の回答IDを管理
+let expandedAnswerIds = new Set();
+
 let initializedHistoryScreen = null;
 
 // ==================================================
@@ -111,10 +117,12 @@ export function initializeHistory() {
   currentFilter = "all";
   currentKeyword = "";
   isShowingAll = false;
+  expandedAnswerIds = new Set();
 
   setupSearch();
   setupFilter();
   setupMoreButton();
+  setupAnswerToggle();
 
   // AWS APIから履歴を取得
   loadHistory();
@@ -155,6 +163,7 @@ async function loadHistory() {
     console.error("LumiA: 質問履歴の取得に失敗しました。", error);
 
     historyData = [];
+    expandedAnswerIds = new Set();
 
     renderHistory();
 
@@ -284,7 +293,41 @@ function setupMoreButton() {
 }
 
 // ==================================================
-// 10. 履歴データの絞り込み
+// 10. AI回答のアコーディオン
+// ==================================================
+
+function setupAnswerToggle() {
+  if (!historyList) {
+    return;
+  }
+
+  // イベント委譲により、再描画後も動作させる
+  historyList.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-history-answer-toggle]");
+
+    if (!button || !historyList.contains(button)) {
+      return;
+    }
+
+    const questionId = button.dataset.historyId;
+
+    if (!questionId) {
+      return;
+    }
+
+    // 展開・折りたたみを切り替える
+    if (expandedAnswerIds.has(questionId)) {
+      expandedAnswerIds.delete(questionId);
+    } else {
+      expandedAnswerIds.add(questionId);
+    }
+
+    renderHistory();
+  });
+}
+
+// ==================================================
+// 11. 履歴データの絞り込み
 // ==================================================
 
 function getFilteredHistory() {
@@ -293,9 +336,10 @@ function getFilteredHistory() {
     const matchesStatus =
       currentFilter === "all" || item.status === currentFilter;
 
-    // 質問内容・未回答理由・改善ヒントを検索対象にする
+    // 質問内容・回答内容・未回答理由・改善ヒントを検索対象にする
     const searchableText = [
       item.question,
+      item.answer,
       item.reasonTitle,
       item.reason,
       item.suggestion,
@@ -312,7 +356,7 @@ function getFilteredHistory() {
 }
 
 // ==================================================
-// 11. HTMLエスケープ
+// 12. HTMLエスケープ
 // ==================================================
 
 function escapeHTML(value) {
@@ -330,7 +374,17 @@ function escapeHTML(value) {
 }
 
 // ==================================================
-// 12. 日付表示
+// 13. 回答パネルID生成
+// ==================================================
+
+function createAnswerPanelId(questionId) {
+  const safeId = String(questionId).replace(/[^a-zA-Z0-9_-]/g, "-");
+
+  return `history-answer-${safeId}`;
+}
+
+// ==================================================
+// 14. 日付表示
 // ==================================================
 
 function formatHistoryDate(timestamp) {
@@ -350,7 +404,7 @@ function formatHistoryDate(timestamp) {
 }
 
 // ==================================================
-// 13. 未回答理由・改善ヒント生成
+// 15. 未回答理由・改善ヒント生成
 // ==================================================
 
 function createUnansweredDetails(item) {
@@ -443,7 +497,94 @@ function createUnansweredDetails(item) {
 }
 
 // ==================================================
-// 14. 履歴カード生成
+// 16. AI回答パネル生成
+// ==================================================
+
+function createAnswerDetails(item) {
+  if (item.status !== "answered") {
+    return "";
+  }
+
+  const answer = String(item.answer ?? "").trim();
+
+  // 回答データがない場合
+  if (!answer) {
+    return `
+      <p class="history-item__details-text">
+        回答内容を取得できませんでした。
+      </p>
+    `;
+  }
+
+  const isExpanded = expandedAnswerIds.has(item.id);
+  const panelId = createAnswerPanelId(item.id);
+
+  return `
+    <div class="history-item__answer-area">
+
+      <button
+        type="button"
+        class="history-item__link history-item__answer-button"
+        data-history-answer-toggle
+        data-history-id="${escapeHTML(item.id)}"
+        aria-expanded="${isExpanded}"
+        aria-controls="${panelId}"
+      >
+        ${isExpanded ? "回答を閉じる" : "回答を見る"}
+
+        <svg
+          class="history-item__answer-icon ${
+            isExpanded ? "history-item__answer-icon--open" : ""
+          }"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6"></path>
+        </svg>
+      </button>
+
+      <div
+        id="${panelId}"
+        class="history-item__details"
+        ${isExpanded ? "" : "hidden"}
+      >
+        <section
+          class="history-item__suggestion"
+          style="grid-column: 1 / -1;"
+          aria-label="AIの回答"
+        >
+          <div class="history-item__details-heading">
+
+            <span
+              class="history-item__suggestion-icon"
+              aria-hidden="true"
+            >
+              ✦
+            </span>
+
+            <h3 class="history-item__details-title">
+              AIの回答
+            </h3>
+
+          </div>
+
+          <p class="history-item__details-text">
+            ${escapeHTML(answer).replace(/\r?\n/g, "<br>")}
+          </p>
+        </section>
+      </div>
+
+    </div>
+  `;
+}
+
+// ==================================================
+// 17. 履歴カード生成
 // ==================================================
 
 function createHistoryItem(item) {
@@ -466,7 +607,9 @@ function createHistoryItem(item) {
       </span>
     `;
 
-  const unansweredDetails = createUnansweredDetails(item);
+  const details = isAnswered
+    ? createAnswerDetails(item)
+    : createUnansweredDetails(item);
 
   return `
     <article
@@ -497,14 +640,14 @@ function createHistoryItem(item) {
 
       </div>
 
-      ${unansweredDetails}
+      ${details}
 
     </article>
   `;
 }
 
 // ==================================================
-// 15. 履歴件数表示
+// 18. 履歴件数表示
 // ==================================================
 
 function updateHistoryCount(totalCount) {
@@ -512,7 +655,7 @@ function updateHistoryCount(totalCount) {
 }
 
 // ==================================================
-// 16. 展開ボタン表示
+// 19. 展開ボタン表示
 // ==================================================
 
 function updateMoreButton(totalCount) {
@@ -539,7 +682,7 @@ function updateMoreButton(totalCount) {
 }
 
 // ==================================================
-// 17. 履歴なし・検索結果なし
+// 20. 履歴なし・検索結果なし
 // ==================================================
 
 function updateEmptyState(totalCount) {
@@ -573,7 +716,7 @@ function updateEmptyState(totalCount) {
 }
 
 // ==================================================
-// 18. エラー表示
+// 21. エラー表示
 // ==================================================
 
 function showHistoryError(message) {
@@ -619,7 +762,7 @@ function getHistoryErrorMessage(error) {
 }
 
 // ==================================================
-// 19. 履歴一覧の描画
+// 22. 履歴一覧の描画
 // ==================================================
 
 function renderHistory() {
@@ -639,6 +782,13 @@ function renderHistory() {
     const displayHistory = isShowingAll
       ? filteredHistory
       : filteredHistory.slice(0, HISTORY_DISPLAY_LIMIT);
+
+    // 表示対象から外れた回答の展開状態を整理
+    const visibleIds = new Set(displayHistory.map((item) => item.id));
+
+    expandedAnswerIds = new Set(
+      [...expandedAnswerIds].filter((id) => visibleIds.has(id)),
+    );
 
     // 履歴カードを生成
     historyList.innerHTML = displayHistory
@@ -662,7 +812,7 @@ function renderHistory() {
 }
 
 // ==================================================
-// 20. 初期化実行
+// 23. 初期化実行
 // ==================================================
 
 initializeHistory();
