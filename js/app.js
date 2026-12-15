@@ -2,7 +2,7 @@
 ==================================================
 LumiA
 ファイル名：app.js
-バージョン：3.0
+バージョン：3.1
 
 【ファイル概要】
 LumiA Webアプリ全体の起動、画面管理、認証状態管理を行う。
@@ -10,6 +10,7 @@ LumiA Webアプリ全体の起動、画面管理、認証状態管理を行う�
 【主な役割】
 ・学校共通認証（OIDC）コールバックの処理
 ・学校認証／ゲスト利用モードの管理
+・ログイン後の利用者情報取得・自動登録
 ・ログイン後の画面表示
 ・全画面のSPA遷移
 ・画面ごとのCSS読み込みと初期化
@@ -22,6 +23,8 @@ LumiA Webアプリ全体の起動、画面管理、認証状態管理を行う�
 ・画面遷移ではページ全体を再読み込みしない。
 ・ログアウト後は保護画面を再表示しない。
 ・画面デザインと各画面のHTML構造は維持する。
+・学校共通認証後にGET /users/meを実行する。
+・利用者情報の取得に成功してからホーム画面へ進む。
 
 ==================================================
 */
@@ -36,6 +39,7 @@ import "./common.js";
 import "./error-handler.js";
 
 import { initAuth, getCurrentUser, signOut } from "./auth.js";
+import { apiGet } from "./api.js";
 
 // ==================================================
 // 2. アプリ基本設定
@@ -883,20 +887,77 @@ window.LumiaApp = {
 
 async function handleAuthCallback() {
   try {
+    // --------------------------------------------------
+    // 1. 学校共通認証
+    // --------------------------------------------------
+
     await initAuth();
 
     const user = getCurrentUser();
 
-    if (user) {
-      currentAuthMode = "school";
-      await showHome({ authMode: "school" });
-    } else {
+    if (!user) {
       await showLogin();
+      return;
     }
+
+    // --------------------------------------------------
+    // 2. LumiA利用者情報の取得・自動登録
+    // --------------------------------------------------
+
+    let userResponse;
+
+    try {
+      userResponse = await apiGet("users/me");
+
+      // APIレスポンスの形式を確認
+      if (
+        !userResponse ||
+        !userResponse.user ||
+        typeof userResponse.user.userId !== "string"
+      ) {
+        throw new Error("利用者情報のレスポンス形式が正しくありません。");
+      }
+
+      // 学校共通認証のsubとLumiAのuserIdを照合
+      if (userResponse.user.userId !== user.sub) {
+        throw new Error("認証ユーザーとLumiA利用者情報が一致しません。");
+      }
+    } catch (error) {
+      currentAuthMode = "none";
+
+      console.error("LumiA: 利用者情報の取得・登録に失敗しました。", {
+        name: error?.name || "Error",
+        code: error?.code || "UNKNOWN",
+        status: error?.status || 0,
+      });
+
+      await showLogin();
+
+      window.alert(
+        "LumiAの利用者情報を確認できませんでした。\n" +
+          "時間をおいて再度ログインしてください。\n\n" +
+          "問題が続く場合は、管理者にお問い合わせください。",
+      );
+
+      return;
+    }
+
+    // --------------------------------------------------
+    // 3. ホーム画面へ移動
+    // --------------------------------------------------
+
+    currentAuthMode = "school";
+
+    await showHome({
+      authMode: "school",
+    });
   } catch (error) {
     currentAuthMode = "none";
 
-    console.error("LumiA: 学校共通認証の処理に失敗しました。", error);
+    console.error("LumiA: 学校共通認証の処理に失敗しました。", {
+      name: error?.name || "Error",
+      code: error?.code || "UNKNOWN",
+    });
 
     await showLogin();
   }
