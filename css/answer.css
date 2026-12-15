@@ -545,7 +545,7 @@ body {
 
 .answer-book__mascot {
   position: absolute;
-  right: -90px;
+  right: -115px;
   bottom: 110px;
   width: 210px;
   height: auto;
@@ -799,7 +799,7 @@ body {
 
 .answer-book__page--right:has(.lumia-inline-error--storybook)
   .answer-book__mascot {
-  right: -90px;
+  right: -115px;
   bottom: 110px;
   width: 210px;
 }
@@ -917,7 +917,7 @@ body {
 /* 未回答時もコーギくんのサイズ・高さを統一 */
 
 .answer-book__page--right:has(.lumia-unanswered) .answer-book__mascot {
-  right: -90px;
+  right: -115px;
   bottom: 110px;
   width: 210px;
   height: auto;
