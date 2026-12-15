@@ -2,7 +2,7 @@
 ==================================================
 LumiA
 ファイル名：answer.js
-バージョン：v2.4
+バージョン：v2.5
 
 【ファイル概要】
 LumiAの回答画面に関するJavaScriptファイル。
@@ -26,11 +26,11 @@ SUCCESS    ：回答できた
 UNANSWERED ：公開資料から回答を確認できなかった
 ERROR      ：通信・システムなどのエラー
 
-【v2.4 変更内容】
-・学校ログイン時の未回答判定を追加
-・reasonCode: INSUFFICIENT_INFORMATION に対応
-・ゲスト版の未回答表示を両方で共通利用
-・ゲスト版の表示内容は変更しない
+【v2.5 変更内容】
+・回答本文を専用の段落要素に格納
+・AI回答に含まれる改行と空行を保持
+・回答本文の安全なtextContent表示を維持
+・既存の回答生成・認証・エラー処理は維持
 
 ==================================================
 */
@@ -735,8 +735,21 @@ function displayAnswer(result) {
   // 回答データの確認
   validateAnswerResult(result);
 
-  // AI回答のみを表示
-  elements.answerBody.textContent = result.answer;
+  // 回答本文を取得
+  // 改行コードをLFに統一する
+  const answerText = result.answer.replace(/\r\n?/g, "\n").trim();
+
+  // 回答本文専用の段落要素を作成
+  const answerParagraph = document.createElement("p");
+
+  answerParagraph.className = "answer-body__text";
+
+  // textContentを使用して安全に表示する
+  // HTMLタグなどを実行させない
+  answerParagraph.textContent = answerText;
+
+  // 回答欄をクリアして本文を追加
+  elements.answerBody.replaceChildren(answerParagraph);
 }
 
 // ==================================================
