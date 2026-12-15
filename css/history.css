@@ -881,7 +881,8 @@ Storybook Library × Learning
 .history-empty {
   padding: 55px 20px;
 
-  background: rgb(255 250 240 / 75%);
+  /* 白地に変更 */
+  background: #ffffff;
   border: 1px dashed var(--history-border);
   border-radius: var(--history-radius-medium);
 
