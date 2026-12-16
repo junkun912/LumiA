@@ -994,7 +994,7 @@ Storybook Library × Learning
   border-radius: var(--history-radius-large);
 
   /* PC版：案内エリア全体を左へ35px移動 */
-  transform: translateX(-35px);
+  transform: translateX(-40px);
 }
 
 .history-footer__mascot {
