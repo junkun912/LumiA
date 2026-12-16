@@ -124,7 +124,7 @@
                 <p class="answer-book__eyebrow">あなたの質問</p>
 
                 <h1 class="answer-question" id="answer-question">
-                  質問がここに表示されます。
+                  質問がここに表示されます
                 </h1>
               </div>
 
@@ -228,9 +228,46 @@
                   aria-atomic="true"
                 >
                   <p class="answer-body__placeholder">
-                    ここにLumiAからの回答が表示されます。
+                    ここにLumiAからの回答が表示されます
                   </p>
                 </div>
+
+                <!-- AI回答に関する注意書き -->
+                <aside
+                  class="answer-disclaimer"
+                  aria-label="AI回答についての注意"
+                >
+                  <div class="answer-disclaimer__icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="9"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                      />
+                      <path
+                        d="M12 11V16M12 8V8.1"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </div>
+
+                  <div class="answer-disclaimer__content">
+                    <p class="answer-disclaimer__title">回答について</p>
+                    <p class="answer-disclaimer__text">
+                      LumiAの回答はAIによって生成されています。
+                      内容が正確でない場合や最新の情報と異なる場合があります。
+                      大切な情報は学校の公式資料や指導員にも確認してください。
+                    </p>
+                  </div>
+                </aside>
               </div>
 
               <!-- コーギくん -->
