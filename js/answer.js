@@ -2,7 +2,7 @@
 ==================================================
 LumiA
 ファイル名：answer.js
-バージョン：v2.5
+バージョン：v2.6
 
 【ファイル概要】
 LumiAの回答画面に関するJavaScriptファイル。
@@ -12,6 +12,7 @@ LumiAの回答画面に関するJavaScriptファイル。
 ・AI回答の表示
 ・追加質問処理
 ・回答生成中の状態管理
+・専用ローディング画面の表示
 ・共通エラー処理との連携
 ・回答失敗時の再試行
 ・APIエラーの種類に応じた処理
@@ -26,10 +27,9 @@ SUCCESS    ：回答できた
 UNANSWERED ：公開資料から回答を確認できなかった
 ERROR      ：通信・システムなどのエラー
 
-【v2.5 変更内容】
-・回答本文を専用の段落要素に格納
-・AI回答に含まれる改行と空行を保持
-・回答本文の安全なtextContent表示を維持
+【v2.6 変更内容】
+・回答生成中の専用ローディング画面を追加
+・ローディング画面はJavaScriptで動的に生成
 ・既存の回答生成・認証・エラー処理は維持
 
 ==================================================
@@ -93,6 +93,7 @@ const elements = {
   historyButton: null,
 
   corgi: null,
+  loadingOverlay: null,
 };
 
 // ==================================================
@@ -157,6 +158,9 @@ export function initializeAnswerPage() {
   }
 
   try {
+    // 専用ローディング画面を準備
+    createLoadingOverlay(currentScreen);
+
     // コーギくん初期化
     initializeCorgi(elements.corgi, "reading");
 
@@ -582,7 +586,52 @@ function displayUnansweredMessage() {
 }
 
 // ==================================================
-// 15. コーギくんの状態切り替え
+// 15. 専用ローディング画面
+// ==================================================
+
+function createLoadingOverlay(screen) {
+  // 既に生成済みの場合は再利用する。
+  const existingOverlay = screen.querySelector("#answer-loading-overlay");
+
+  if (existingOverlay) {
+    elements.loadingOverlay = existingOverlay;
+    return;
+  }
+
+  const overlay = document.createElement("div");
+
+  overlay.id = "answer-loading-overlay";
+  overlay.className = "answer-loading";
+  overlay.hidden = true;
+  overlay.setAttribute("role", "status");
+  overlay.setAttribute("aria-live", "polite");
+  overlay.setAttribute("aria-label", "回答を準備しています");
+
+  overlay.innerHTML = `
+    <div class="answer-loading__panel">
+      <div class="answer-loading__visual" aria-hidden="true">
+        <span class="answer-loading__orbit answer-loading__orbit--outer"></span>
+        <span class="answer-loading__orbit answer-loading__orbit--inner"></span>
+        <span class="answer-loading__core"></span>
+        <span class="answer-loading__spark answer-loading__spark--one"></span>
+        <span class="answer-loading__spark answer-loading__spark--two"></span>
+        <span class="answer-loading__spark answer-loading__spark--three"></span>
+      </div>
+      <p class="answer-loading__eyebrow">LUMIA / KNOWLEDGE SEARCH</p>
+      <p class="answer-loading__title">あなたの質問を、整理しています。</p>
+      <p class="answer-loading__description">学校の資料を確認し、質問に合った情報を探しています。</p>
+      <div class="answer-loading__indicator" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  `;
+
+  screen.appendChild(overlay);
+  elements.loadingOverlay = overlay;
+}
+
+// ==================================================
+// 16. コーギくんの状態切り替え
 // ==================================================
 
 function updateCorgiState(state) {
@@ -598,11 +647,15 @@ function updateCorgiState(state) {
 }
 
 // ==================================================
-// 16. 回答状態の切り替え
+// 17. 回答状態の切り替え
 // ==================================================
 
 function setAnswerState(state) {
   document.body.dataset.answerState = state;
+
+  if (elements.loadingOverlay) {
+    elements.loadingOverlay.hidden = state !== ANSWER_STATE.LOADING;
+  }
 
   switch (state) {
     // ----------------------------------------------
@@ -665,7 +718,7 @@ function setAnswerState(state) {
 }
 
 // ==================================================
-// 17. 調べ中の表示
+// 18. 調べ中の表示
 // ==================================================
 
 function setLoadingState() {
@@ -678,7 +731,7 @@ function setLoadingState() {
 }
 
 // ==================================================
-// 18. 質問フォームの有効・無効
+// 19. 質問フォームの有効・無効
 // ==================================================
 
 function setQuestionFormDisabled(disabled) {
@@ -692,7 +745,7 @@ function setQuestionFormDisabled(disabled) {
 }
 
 // ==================================================
-// 19. 前の回答をクリア
+// 20. 前の回答をクリア
 // ==================================================
 
 function clearPreviousAnswer() {
@@ -705,7 +758,7 @@ function clearPreviousAnswer() {
 }
 
 // ==================================================
-// 20. API接続処理
+// 21. API接続処理
 // ==================================================
 
 async function requestAnswer(question) {
@@ -728,7 +781,7 @@ async function requestAnswer(question) {
 }
 
 // ==================================================
-// 21. AI回答の表示
+// 22. AI回答の表示
 // ==================================================
 
 function displayAnswer(result) {
@@ -753,7 +806,7 @@ function displayAnswer(result) {
 }
 
 // ==================================================
-// 22. エラーの種類に応じた処理
+// 23. エラーの種類に応じた処理
 // ==================================================
 
 function showAnswerError(error, retryCallback, question) {
@@ -884,7 +937,7 @@ function showAnswerError(error, retryCallback, question) {
 }
 
 // ==================================================
-// 23. 共通エラー画面への遷移
+// 24. 共通エラー画面への遷移
 // ==================================================
 
 function redirectToError(type) {
@@ -898,7 +951,7 @@ function redirectToError(type) {
 }
 
 // ==================================================
-// 24. 共通インラインエラー表示
+// 25. 共通インラインエラー表示
 // ==================================================
 
 function showInlineError(message, retryCallback = null, options = {}) {
@@ -1017,7 +1070,7 @@ function showInlineError(message, retryCallback = null, options = {}) {
 }
 
 // ==================================================
-// 25. 初期化処理の実行
+// 26. 初期化処理の実行
 // ==================================================
 
 if (document.readyState === "loading") {
