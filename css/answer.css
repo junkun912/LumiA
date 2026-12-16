@@ -230,12 +230,15 @@ body {
 /* 質問文のスクロール対応 */
 
 .answer-book__page--left .answer-question {
-  max-height: 340px;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: clamp(180px, 38vh, 340px);
   overflow-x: hidden;
   overflow-y: auto;
   padding-right: 12px;
   overflow-wrap: anywhere;
   word-break: normal;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: rgba(166, 126, 65, 0.45) transparent;
 }
@@ -485,7 +488,6 @@ body {
 /* ==================================================
    10. 右ページ：タイポグラフィ
    ================================================== */
-
 /* LumiAからの答え：見出し */
 
 .answer-book__page--right .answer-book__eyebrow {
@@ -992,7 +994,6 @@ body {
     padding-bottom: 135px;
   }
 }
-
 /* ==================================================
    LumiA 共通ナビゲーション
    ホーム画面・回答画面
@@ -1346,7 +1347,7 @@ body {
 .answer-book__page--right .answer-body {
   width: 100%;
   max-width: none;
-  max-height: clamp(280px, calc(100vh - 520px), 380px);
+  max-height: clamp(220px, calc(100vh - 600px), 300px);
   overflow-x: hidden;
   overflow-y: auto;
   padding: 0 12px 18px 0;
@@ -1405,7 +1406,7 @@ body {
 
 @media (min-width: 701px) and (max-width: 1000px) {
   .answer-book__page--right .answer-body {
-    max-height: clamp(260px, calc(100vh - 500px), 350px);
+    max-height: clamp(200px, calc(100vh - 600px), 260px);
     font-size: 17px;
     line-height: 1.9;
   }
@@ -1526,7 +1527,6 @@ body {
   border-radius: 50%;
   border: 1px solid transparent;
 }
-
 .answer-loading__orbit--outer {
   inset: 5%;
   border-top-color: rgba(23, 72, 117, 0.72);
@@ -1775,10 +1775,12 @@ body {
 .answer-disclaimer {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
-  margin-top: 24px;
-  padding: 12px 14px;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 14px;
+  padding: 10px 12px;
   background: rgba(246, 233, 207, 0.45);
   border: 1px solid rgba(184, 135, 67, 0.2);
   border-radius: 8px;
@@ -1809,20 +1811,20 @@ body {
 .answer-disclaimer__title {
   margin: 0 0 4px;
   color: #705a3c;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  line-height: 1.6;
+  line-height: 1.5;
   letter-spacing: 0.03em;
 }
 
 .answer-disclaimer__text {
   margin: 0;
   color: #716b60;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 400;
-  line-height: 1.8;
-  letter-spacing: 0.015em;
-  overflow-wrap: break-word;
+  line-height: 1.65;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
   word-break: normal;
 }
 
@@ -1830,9 +1832,9 @@ body {
 
 @media (max-width: 700px) {
   .answer-disclaimer {
-    gap: 8px;
-    margin-top: 20px;
-    padding: 10px 11px;
+    gap: 7px;
+    margin-top: 12px;
+    padding: 9px 10px;
   }
 
   .answer-disclaimer__icon {
@@ -1847,11 +1849,176 @@ body {
   }
 
   .answer-disclaimer__title {
-    font-size: 11px;
+    font-size: 10px;
   }
 
   .answer-disclaimer__text {
+    font-size: 9px;
+    line-height: 1.65;
+  }
+}
+
+/* ==================================================
+   22. 質問文のスクロール・注意書きのはみ出し調整
+   変更範囲：質問文の表示領域と右ページ下部の注意書きのみ
+   ================================================== */
+
+/* 質問文：短文は自然な高さ、長文のみ質問欄内でスクロール */
+
+.answer-book__page--left .answer-question {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: clamp(160px, 38vh, 320px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(166, 126, 65, 0.45) transparent;
+}
+
+.answer-book__page--left .answer-question::-webkit-scrollbar {
+  width: 6px;
+}
+
+.answer-book__page--left .answer-question::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.answer-book__page--left .answer-question::-webkit-scrollbar-thumb {
+  background: rgba(166, 126, 65, 0.45);
+  border-radius: 10px;
+}
+
+.answer-book__page--left .answer-question::-webkit-scrollbar-thumb:hover {
+  background: rgba(166, 126, 65, 0.7);
+}
+
+/* 右ページ：回答本文と注意書きを縦方向に収める */
+
+.answer-book__page--right .answer-book__page-content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* 見出しは縮めず、回答本文だけをスクロール領域にする */
+
+.answer-book__page--right .answer-book__eyebrow {
+  flex: 0 0 auto;
+}
+
+/* 回答本文の高さを抑え、下部の注意書き用スペースを確保 */
+
+.answer-book__page--right .answer-body {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-height: clamp(160px, calc(100vh - 690px), 240px);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* 注意書き：右ページの横幅・高さからはみ出さないようにする */
+
+.answer-disclaimer {
+  display: flex;
+  box-sizing: border-box;
+  align-items: flex-start;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 12px;
+  padding: 9px 10px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.answer-disclaimer__icon {
+  flex: 0 0 18px;
+}
+
+.answer-disclaimer__content {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.answer-disclaimer__title,
+.answer-disclaimer__text {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+/* タブレット */
+
+@media (min-width: 701px) and (max-width: 1000px) {
+  .answer-book__page--right .answer-body {
+    max-height: clamp(150px, calc(100vh - 680px), 210px);
+  }
+
+  .answer-disclaimer {
+    margin-top: 10px;
+    padding: 8px 9px;
+  }
+
+  .answer-disclaimer__text {
+    font-size: 9px;
+    line-height: 1.6;
+  }
+}
+
+/* スマートフォン */
+
+@media (max-width: 700px) {
+  .answer-book__page--left .answer-question {
+    max-height: clamp(140px, 35vh, 240px);
+    padding-right: 8px;
+  }
+
+  .answer-book__page--right .answer-book__page-content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .answer-book__page--right .answer-body {
+    flex: 0 1 auto;
+    max-height: clamp(150px, 42vh, 280px);
+    min-width: 0;
+    padding-bottom: 12px;
+  }
+
+  .answer-disclaimer {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: 10px;
+    padding: 8px 9px;
+  }
+
+  .answer-disclaimer__icon {
+    flex-basis: 17px;
+    width: 17px;
+    height: 17px;
+  }
+
+  .answer-disclaimer__icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .answer-disclaimer__title {
     font-size: 10px;
-    line-height: 1.75;
+  }
+
+  .answer-disclaimer__text {
+    font-size: 9px;
+    line-height: 1.6;
   }
 }
