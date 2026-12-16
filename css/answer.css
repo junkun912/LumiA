@@ -758,7 +758,6 @@ body {
 }
 
 /* 再試行ボタン：処理中 */
-
 .answer-book__page--right
   .lumia-inline-error--storybook
   .lumia-inline-error__retry:disabled {
@@ -2254,5 +2253,17 @@ body {
 
     padding-right: 0;
     padding-bottom: 0;
+  }
+}
+
+/* ==================================================
+   23. スマートフォン：質問本文の文字サイズ調整
+   ================================================== */
+
+@media (max-width: 700px) {
+  .answer-book__page--left .answer-question {
+    font-size: 18px;
+    line-height: 1.7;
+    letter-spacing: 0.03em;
   }
 }
