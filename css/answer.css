@@ -488,6 +488,7 @@ body {
 /* ==================================================
    10. 右ページ：タイポグラフィ
    ================================================== */
+
 /* LumiAからの答え：見出し */
 
 .answer-book__page--right .answer-book__eyebrow {
@@ -1437,7 +1438,6 @@ body {
     padding-bottom: 0;
   }
 }
-
 /* ==================================================
    20. 回答生成中の専用ローディング画面
    ロゴ・キャラクターを使わず、光の動きで検索中を表現
@@ -1527,6 +1527,7 @@ body {
   border-radius: 50%;
   border: 1px solid transparent;
 }
+
 .answer-loading__orbit--outer {
   inset: 5%;
   border-top-color: rgba(23, 72, 117, 0.72);
@@ -1857,26 +1858,48 @@ body {
     line-height: 1.65;
   }
 }
-
 /* ==================================================
    22. 質問文のスクロール・注意書きのはみ出し調整
-   変更範囲：質問文の表示領域と右ページ下部の注意書きのみ
    ================================================== */
 
-/* 質問文：短文は自然な高さ、長文のみ質問欄内でスクロール */
+/*
+ * 調整方針
+ *
+ * 1. 質問文は短い場合は自然な高さで表示する。
+ * 2. 質問文が長い場合だけ、質問欄内でスクロールする。
+ * 3. 回答本文は長文の場合だけ、本文エリア内でスクロールする。
+ * 4. AI回答の注意書きはスクロール領域の外側に配置する。
+ * 5. 注意書きの横幅は右ページ内に収める。
+ * 6. PC・タブレット・スマートフォンで個別に調整する。
+ */
+
+/* --------------------------------------------------
+   22-1. 左ページ：質問文のスクロール
+   -------------------------------------------------- */
+
+/* 短い質問は自然な高さ、長い質問は内部スクロール */
 
 .answer-book__page--left .answer-question {
   flex: 0 1 auto;
+  min-width: 0;
   min-height: 0;
   max-height: clamp(160px, 38vh, 320px);
+
   overflow-x: hidden;
   overflow-y: auto;
-  overscroll-behavior: contain;
+
+  padding-right: 12px;
+
   overflow-wrap: anywhere;
   word-break: normal;
+
+  overscroll-behavior: contain;
+
   scrollbar-width: thin;
   scrollbar-color: rgba(166, 126, 65, 0.45) transparent;
 }
+
+/* 質問文のスクロールバー */
 
 .answer-book__page--left .answer-question::-webkit-scrollbar {
   width: 6px;
@@ -1895,109 +1918,206 @@ body {
   background: rgba(166, 126, 65, 0.7);
 }
 
-/* 右ページ：回答本文と注意書きを縦方向に収める */
+/* --------------------------------------------------
+   22-2. 右ページ：回答と注意書きの配置
+   -------------------------------------------------- */
+
+/* 右ページ内の横幅を制限 */
+
+.answer-book__page--right {
+  min-width: 0;
+}
+
+/* 回答・注意書きを縦方向に配置 */
 
 .answer-book__page--right .answer-book__page-content {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
+
+  width: 100%;
   min-width: 0;
   min-height: 0;
 }
 
-/* 見出しは縮めず、回答本文だけをスクロール領域にする */
+/* 見出しは縮めない */
 
 .answer-book__page--right .answer-book__eyebrow {
   flex: 0 0 auto;
+  min-width: 0;
 }
 
-/* 回答本文の高さを抑え、下部の注意書き用スペースを確保 */
+/* 回答本文：短文は自然な高さ、長文は内部スクロール */
 
 .answer-book__page--right .answer-body {
   flex: 0 1 auto;
-  min-width: 0;
-  max-height: clamp(160px, calc(100vh - 690px), 240px);
-  overflow-x: hidden;
-  overflow-y: auto;
-}
 
-/* 注意書き：右ページの横幅・高さからはみ出さないようにする */
-
-.answer-disclaimer {
-  display: flex;
-  box-sizing: border-box;
-  align-items: flex-start;
-  flex: 0 0 auto;
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  margin-top: 12px;
-  padding: 9px 10px;
-  overflow: hidden;
+  min-height: 0;
+
+  max-height: clamp(160px, 34vh, 260px);
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  padding: 0 12px 14px 0;
+
   overflow-wrap: anywhere;
+  word-break: normal;
+
+  overscroll-behavior: contain;
+
+  scrollbar-width: thin;
+  scrollbar-color: rgba(166, 126, 65, 0.45) transparent;
 }
 
-.answer-disclaimer__icon {
-  flex: 0 0 18px;
+/* 回答本文のスクロールバー */
+
+.answer-book__page--right .answer-body::-webkit-scrollbar {
+  width: 6px;
 }
 
-.answer-disclaimer__content {
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 100%;
-  overflow-wrap: anywhere;
+.answer-book__page--right .answer-body::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-.answer-disclaimer__title,
-.answer-disclaimer__text {
+.answer-book__page--right .answer-body::-webkit-scrollbar-thumb {
+  background: rgba(166, 126, 65, 0.45);
+  border-radius: 10px;
+}
+
+.answer-book__page--right .answer-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(166, 126, 65, 0.7);
+}
+
+/* 回答本文内の長い英数字なども折り返す */
+
+.answer-book__page--right .answer-body p,
+.answer-book__page--right .answer-body li,
+.answer-book__page--right .answer-body a {
   max-width: 100%;
   overflow-wrap: anywhere;
   word-break: normal;
 }
 
-/* タブレット */
+/* --------------------------------------------------
+   22-3. AI回答に関する注意書き
+   -------------------------------------------------- */
 
-@media (min-width: 701px) and (max-width: 1000px) {
-  .answer-book__page--right .answer-body {
-    max-height: clamp(150px, calc(100vh - 680px), 210px);
-  }
+/*
+ * 注意書きは回答本文のスクロール領域に含めない。
+ * 回答本文の下に独立して配置することで、
+ * 長い回答文に隠れたり、一緒にスクロールしたりすることを防ぐ。
+ */
 
-  .answer-disclaimer {
-    margin-top: 10px;
-    padding: 8px 9px;
-  }
+.answer-disclaimer {
+  display: flex;
+  box-sizing: border-box;
+  align-items: flex-start;
 
-  .answer-disclaimer__text {
-    font-size: 9px;
-    line-height: 1.6;
-  }
+  flex: 0 0 auto;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  margin: 12px 0 0;
+  padding: 9px 10px;
+
+  overflow: visible;
+
+  background: rgba(246, 233, 207, 0.45);
+  border: 1px solid rgba(184, 135, 67, 0.2);
+  border-radius: 8px;
 }
 
-/* スマートフォン */
+/* アイコンは縮めない */
 
-@media (max-width: 700px) {
+.answer-disclaimer__icon {
+  display: flex;
+
+  flex: 0 0 18px;
+  align-items: center;
+  justify-content: center;
+
+  width: 18px;
+  min-width: 18px;
+  height: 18px;
+
+  margin-top: 2px;
+}
+
+/* アイコン画像 */
+
+.answer-disclaimer__icon svg {
+  display: block;
+
+  width: 18px;
+  height: 18px;
+
+  max-width: 100%;
+}
+
+/* 注意書き本文 */
+
+.answer-disclaimer__content {
+  flex: 1 1 0;
+
+  width: 0;
+  min-width: 0;
+  max-width: 100%;
+
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+/* 注意書き見出し */
+
+.answer-disclaimer__title {
+  max-width: 100%;
+  margin: 0 0 4px;
+
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+/* 注意書き文章 */
+
+.answer-disclaimer__text {
+  max-width: 100%;
+  margin: 0;
+
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-break: strict;
+}
+
+/* --------------------------------------------------
+   22-4. タブレット
+   -------------------------------------------------- */
+
+@media (min-width: 701px) and (max-width: 1000px) {
+  /* 質問文 */
+
   .answer-book__page--left .answer-question {
-    max-height: clamp(140px, 35vh, 240px);
-    padding-right: 8px;
+    max-height: clamp(150px, 35vh, 260px);
+    padding-right: 9px;
   }
 
-  .answer-book__page--right .answer-book__page-content {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
+  /* 回答本文 */
 
   .answer-book__page--right .answer-body {
-    flex: 0 1 auto;
-    max-height: clamp(150px, 42vh, 280px);
-    min-width: 0;
-    padding-bottom: 12px;
+    max-height: clamp(150px, 30vh, 210px);
+    padding-right: 9px;
+    font-size: 17px;
+    line-height: 1.9;
   }
 
+  /* 注意書き */
+
   .answer-disclaimer {
-    flex: 0 0 auto;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
     margin-top: 10px;
     padding: 8px 9px;
   }
@@ -2005,6 +2125,7 @@ body {
   .answer-disclaimer__icon {
     flex-basis: 17px;
     width: 17px;
+    min-width: 17px;
     height: 17px;
   }
 
@@ -2013,12 +2134,125 @@ body {
     height: 17px;
   }
 
+  .answer-disclaimer__text {
+    font-size: 9px;
+    line-height: 1.6;
+  }
+}
+
+/* --------------------------------------------------
+   22-5. スマートフォン
+   -------------------------------------------------- */
+
+@media (max-width: 700px) {
+  /* 質問文：短文は自然な高さ、長文は内部スクロール */
+
+  .answer-book__page--left .answer-question {
+    max-height: clamp(140px, 35vh, 240px);
+    padding-right: 8px;
+  }
+
+  /* 右ページ内のコンテンツ */
+
+  .answer-book__page--right .answer-book__page-content {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+
+    transform: none;
+  }
+
+  /* 回答見出し */
+
+  .answer-book__page--right .answer-book__eyebrow {
+    flex: 0 0 auto;
+    margin-bottom: 22px;
+  }
+
+  /* 回答本文 */
+
+  .answer-book__page--right .answer-body {
+    flex: 0 1 auto;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 0;
+
+    max-height: clamp(150px, 42vh, 280px);
+
+    padding: 0 8px 12px 0;
+
+    font-size: 16px;
+    line-height: 1.9;
+    letter-spacing: 0.025em;
+  }
+
+  /* 初期表示 */
+
+  .answer-book__page--right .answer-body p.answer-body__placeholder {
+    font-size: 18px;
+    white-space: normal;
+  }
+
+  /* 注意書き */
+
+  .answer-disclaimer {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: flex-start;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    margin-top: 10px;
+    padding: 8px 9px;
+  }
+
+  /* 注意書きアイコン */
+
+  .answer-disclaimer__icon {
+    flex: 0 0 17px;
+
+    width: 17px;
+    min-width: 17px;
+    height: 17px;
+  }
+
+  .answer-disclaimer__icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  /* 注意書き見出し */
+
   .answer-disclaimer__title {
     font-size: 10px;
   }
 
+  /* 注意書き本文 */
+
   .answer-disclaimer__text {
     font-size: 9px;
     line-height: 1.6;
+  }
+
+  /* エラー・未回答時は従来どおり全体を表示 */
+
+  .answer-book__page--right .answer-body:has(.lumia-inline-error--storybook),
+  .answer-book__page--right .answer-body:has(.lumia-unanswered) {
+    flex: 0 0 auto;
+
+    max-height: none;
+
+    overflow: visible;
+
+    padding-right: 0;
+    padding-bottom: 0;
   }
 }
