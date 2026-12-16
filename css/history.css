@@ -926,8 +926,8 @@ Storybook Library × Learning
   line-height: 1.9;
 }
 
-.history-empty__link,
-.history-empty__link:visited {
+.history-page .history-empty__link,
+.history-page .history-empty__link:visited {
   display: inline-flex;
   align-items: center;
   justify-content: center;
