@@ -220,10 +220,10 @@ body {
 .answer-question {
   margin: 0;
   color: var(--lumia-text);
-  font-size: 30px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.7;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   overflow-wrap: anywhere;
 }
 
@@ -2253,17 +2253,5 @@ body {
 
     padding-right: 0;
     padding-bottom: 0;
-  }
-}
-
-/* ==================================================
-   23. スマートフォン：質問本文の文字サイズ調整
-   ================================================== */
-
-@media (max-width: 700px) {
-  .answer-book__page--left .answer-question {
-    font-size: 18px;
-    line-height: 1.7;
-    letter-spacing: 0.03em;
   }
 }
