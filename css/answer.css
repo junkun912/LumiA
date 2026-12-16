@@ -1,462 +1,6 @@
-/* ==================================================
-   LumiA
-   ファイル名：answer.css
-   回答画面のデザインを管理するCSSファイル
-   ================================================== */
+**Part 2 / 6（451〜900行）**
 
-/* ==================================================
-   1. 基本設定
-   ================================================== */
-
-* {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  width: 100%;
-  min-height: 100%;
-  margin: 0;
-}
-
-.answer-page {
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-
-/* ==================================================
-   2. 画面全体
-   ================================================== */
-
-.answer-screen {
-  position: relative;
-  min-height: 100vh;
-  width: 100%;
-}
-
-.answer-screen__background {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background-image: url("../assets/images/backgrounds/lumia_background.png");
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
-}
-
-/* ==================================================
-   3. ヘッダー
-   ================================================== */
-
-.answer-header {
-  position: absolute;
-  top: 145px;
-  left: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 0 9.1%;
-}
-
-/* 左上ロゴ */
-
-.answer-header__logo {
-  position: relative;
-  left: 300px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-start;
-  width: 300px;
-  max-width: 35vw;
-  height: auto;
-  text-decoration: none;
-}
-
-.answer-header__logo img {
-  display: block;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-}
-
-/* 右上ホームボタン：布製のしおり */
-
-.answer-header__home {
-  position: relative;
-  right: 25px;
-  top: -64px;
-  width: 61px;
-  height: 96px;
-  padding: 0 0 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  color: #f5e6c9;
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  background:
-    linear-gradient(
-      90deg,
-      rgba(3, 30, 72, 0.35),
-      transparent 22%,
-      rgba(70, 139, 205, 0.18) 52%,
-      transparent 78%,
-      rgba(3, 30, 72, 0.3)
-    ),
-    linear-gradient(100deg, #07336f, #07549a 48%, #07336f);
-  border: none;
-  border-left: 1px solid rgba(211, 166, 83, 0.8);
-  border-right: 1px solid rgba(211, 166, 83, 0.8);
-  border-radius: 0;
-  transform: rotate(-7deg);
-  transform-origin: top center;
-  clip-path: polygon(0 0, 100% 0, 100% 92%, 0 100%);
-  box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.18);
-  cursor: pointer;
-  transition: filter 0.2s ease;
-}
-
-/* ホームアイコン */
-
-.answer-header__home svg {
-  width: 35px;
-  height: 37px;
-  stroke-width: 2.2;
-  flex-shrink: 0;
-}
-
-.answer-header__home:hover {
-  filter: brightness(1.12);
-}
-
-/* ==================================================
-   4. 回答画面コンテンツ
-   ================================================== */
-
-.answer-content {
-  display: block;
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  min-height: 100vh;
-}
-
-/* 本の見開き全体 */
-
-.answer-book {
-  position: relative;
-  width: 82%;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding-top: 285px;
-}
-
-/* 見開きページ */
-
-.answer-book__spread {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  position: relative;
-  width: 100%;
-  min-height: 560px;
-}
-
-/* 左右ページ */
-
-.answer-book__page {
-  position: relative;
-  min-width: 0;
-  padding: 25px 38px 45px;
-}
-
-/* 左ページ */
-
-.answer-book__page--left {
-  display: flex;
-  flex-direction: column;
-  min-height: 560px;
-  padding-left: 150px;
-  padding-right: 80px;
-  padding-top: 65px;
-}
-
-/* 右ページ */
-
-.answer-book__page--right {
-  padding-left: 45px;
-}
-
-/* ページ内コンテンツ */
-
-.answer-book__page-content {
-  position: relative;
-  z-index: 2;
-  flex: 1;
-  min-height: 0;
-}
-
-/* ==================================================
-   5. 左ページ：質問表示
-   ================================================== */
-
-/* あなたの質問 */
-
-.answer-book__page--left .answer-book__eyebrow {
-  margin: 0 0 30px;
-  color: #174875;
-  font-size: 22px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-}
-
-/* 質問文 */
-
-.answer-question {
-  margin: 0;
-  color: var(--lumia-text);
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1.7;
-  letter-spacing: 0.04em;
-  overflow-wrap: anywhere;
-}
-
-/* 質問文のスクロール対応 */
-
-.answer-book__page--left .answer-question {
-  flex: 0 1 auto;
-  min-height: 0;
-  max-height: clamp(180px, 38vh, 340px);
-  overflow-x: hidden;
-  overflow-y: auto;
-  padding-right: 12px;
-  overflow-wrap: anywhere;
-  word-break: normal;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(166, 126, 65, 0.45) transparent;
-}
-
-/* 質問側スクロールバー：Chrome・Edge・Safari */
-
-.answer-book__page--left .answer-question::-webkit-scrollbar {
-  width: 6px;
-}
-
-.answer-book__page--left .answer-question::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.answer-book__page--left .answer-question::-webkit-scrollbar-thumb {
-  background: rgba(166, 126, 65, 0.45);
-  border-radius: 10px;
-}
-
-.answer-book__page--left .answer-question::-webkit-scrollbar-thumb:hover {
-  background: rgba(166, 126, 65, 0.7);
-}
-
-/* 本の中央の綴じ目 */
-
-.answer-book__binding {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 1px;
-  pointer-events: none;
-}
-
-/* コーギくんの旧クラス */
-
-.answer-mascot {
-  display: none;
-}
-
-/* ==================================================
-   6. 左ページ下部：ページ操作
-   ================================================== */
-
-.answer-book__navigation {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  width: 100%;
-  margin-top: auto;
-  padding: 12px 0;
-  color: var(--lumia-text);
-  font-size: 14px;
-  letter-spacing: 0.04em;
-}
-
-/* ページ操作ボタン */
-
-.answer-book__navigation button {
-  padding: 7px 13px;
-  color: var(--lumia-text);
-  font-family: inherit;
-  font-size: 13px;
-  background: rgba(255, 250, 239, 0.35);
-  border: 1px solid rgba(166, 126, 65, 0.35);
-  border-radius: 3px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.answer-book__navigation button:hover:not(:disabled) {
-  background: rgba(255, 250, 239, 0.75);
-}
-
-.answer-book__navigation button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-/* ==================================================
-   7. 左ページ下部：質問エリア
-   ================================================== */
-
-.answer-question-area {
-  position: relative;
-  top: -65px;
-  width: 100%;
-  margin-top: 8px;
-  padding-top: 18px;
-  left: -3px;
-  border-top: 1px solid rgba(166, 126, 65, 0.24);
-}
-
-/* 質問案内 */
-
-.answer-question-area__heading {
-  margin: 0 0 13px;
-  color: #174875;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.07em;
-}
-
-/* 追加質問フォーム */
-
-.answer-input-form {
-  display: flex;
-  align-items: stretch;
-  gap: 10px;
-}
-
-/* 入力欄 */
-
-.answer-input-form__input {
-  flex: 1;
-  min-width: 0;
-  min-height: 70px;
-  padding: 13px 16px;
-  color: var(--lumia-text);
-  font-family: inherit;
-  font-size: 14px;
-  line-height: 1.7;
-  background: rgba(255, 250, 237, 0.42);
-  border: 1px solid rgba(153, 112, 54, 0.32);
-  border-radius: 5px;
-  box-shadow:
-    inset 0 1px 3px rgba(112, 79, 37, 0.04),
-    0 1px 2px rgba(112, 79, 37, 0.04);
-  resize: none;
-  outline: none;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease;
-}
-
-.answer-input-form__input::placeholder {
-  color: #94836d;
-}
-
-.answer-input-form__input:focus {
-  background: rgba(255, 252, 244, 0.72);
-  border-color: rgba(153, 112, 54, 0.65);
-}
-
-/* 送信ボタン */
-
-.answer-input-form__submit {
-  min-width: 76px;
-  padding: 10px 14px;
-  color: #f5e6c9;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  background: linear-gradient(135deg, #174875, #10395f);
-  border: 1px solid rgba(13, 43, 67, 0.65);
-  border-radius: 5px;
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.16),
-    0 2px 4px rgba(48, 37, 23, 0.12);
-  cursor: pointer;
-  transition:
-    filter 0.2s ease,
-    transform 0.2s ease;
-}
-
-.answer-input-form__submit:hover {
-  filter: brightness(1.12);
-  transform: translateY(-1px);
-}
-
-/* ==================================================
-   8. 下部アクション
-   ================================================== */
-
-.answer-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-/* これまでの質問ボタン */
-
-.answer-actions__button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 12px 16px;
-  color: var(--lumia-text);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.035em;
-  background: rgb(255 250 239 / 48%);
-  border: 1px solid rgb(184 135 67 / 38%);
-  border-radius: 5px;
-  box-shadow: 0 2px 5px rgb(81 69 55 / 4%);
-  cursor: pointer;
-  transition:
-    background-color var(--lumia-transition-normal),
-    border-color var(--lumia-transition-normal),
-    color var(--lumia-transition-normal),
-    transform var(--lumia-transition-normal);
-}
-
-/* 質問履歴アイコン */
-
-.answer-actions__icon {
-  display: block;
-  flex: 0 0 28px;
-  width: 28px;
-  height: 28px;
-}
-
+```css
 /* ホバー時 */
 
 .answer-actions__button:hover {
@@ -1439,6 +983,449 @@ body {
   }
 }
 /* ==================================================
+   LumiA 共通ナビゲーション
+   ホーム画面・回答画面
+   ================================================== */
+
+.lumia-nav {
+  position: absolute;
+  top: 30px;
+  right: clamp(24px, 5vw, 76px);
+  z-index: 30;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: clamp(10px, 1.5vw, 22px);
+
+  max-width: calc(100% - 48px);
+  padding: 10px 18px;
+
+  background: rgba(255, 250, 239, 0.78);
+  border: 1px solid rgba(184, 135, 67, 0.35);
+  border-radius: 4px;
+  box-shadow: 0 3px 12px rgba(81, 69, 55, 0.06);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.lumia-nav__link {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 30px;
+  padding: 4px 2px;
+
+  color: var(--lumia-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.035em;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition:
+    color var(--lumia-transition-normal),
+    opacity var(--lumia-transition-normal);
+}
+
+/* 下線の基本設定：Aboutページのデザインに統一 */
+
+.lumia-nav__link::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  left: 0;
+
+  height: 2px;
+
+  background: var(--lumia-gold);
+  border-radius: 2px;
+
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--lumia-transition-normal);
+}
+
+/* マウスを合わせたとき：文字色だけ変更 */
+
+.lumia-nav__link:hover {
+  color: #2c6388;
+}
+
+/* 現在開いているページ */
+
+.lumia-nav__link--active {
+  color: var(--lumia-navy);
+  opacity: 1;
+}
+
+/* 現在地の下線を常時表示 */
+
+.lumia-nav__link--active::after {
+  transform: scaleX(1);
+}
+
+.lumia-nav__link:focus-visible {
+  outline: 2px solid var(--lumia-navy);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.lumia-nav__link--future {
+  opacity: 0.72;
+}
+
+/* スマートフォン：横スクロール可能なナビゲーション */
+
+@media (max-width: 700px) {
+  .lumia-nav {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    left: 12px;
+
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 18px;
+
+    width: auto;
+    max-width: none;
+    padding: 8px 12px;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .lumia-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .lumia-nav__link {
+    flex: 0 0 auto;
+    font-size: 12px;
+  }
+}
+
+/* ==================================================
+   ナビゲーション表示時の回答画面調整
+   ================================================== */
+
+@media (max-width: 700px) {
+  .answer-header {
+    top: 76px;
+  }
+
+  .answer-header__logo {
+    left: 0;
+    width: 92px;
+    max-width: 35vw;
+  }
+
+  .answer-header__home {
+    top: -12px;
+  }
+}
+
+/* ==================================================
+   18. レスポンシブレイアウト調整
+   ================================================== */
+
+/* スマートフォン：本の見開きを縦方向に配置 */
+
+@media (max-width: 700px) {
+  .answer-book {
+    width: 94%;
+    max-width: none;
+    margin: 0 auto;
+    padding-top: 165px;
+  }
+
+  .answer-book__spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .answer-book__binding {
+    display: none;
+  }
+
+  .answer-book__page {
+    min-width: 0;
+    padding: 24px 20px;
+  }
+
+  .answer-book__page--left {
+    min-height: 0;
+    padding: 24px 20px 28px;
+  }
+
+  .answer-book__page--left .answer-book__eyebrow {
+    margin-bottom: 16px;
+    font-size: 17px;
+  }
+
+  .answer-question {
+    font-size: clamp(20px, 5vw, 25px);
+    line-height: 1.65;
+  }
+
+  /* スマートフォン：質問のスクロール高さ */
+
+  .answer-book__page--left .answer-question {
+    max-height: 35vh;
+    padding-right: 8px;
+  }
+
+  .answer-question-area {
+    top: 0;
+    left: 0;
+    margin-top: 24px;
+    padding-top: 18px;
+  }
+
+  .answer-input-form {
+    flex-direction: column;
+  }
+
+  .answer-input-form__input {
+    width: 100%;
+    min-height: 90px;
+    resize: vertical;
+  }
+
+  .answer-input-form__submit {
+    align-self: flex-end;
+    min-height: 44px;
+  }
+
+  .answer-actions {
+    margin-top: 14px;
+  }
+
+  .answer-book__page--right {
+    min-height: 280px;
+    padding: 28px 20px 170px;
+  }
+
+  .answer-book__page--right .answer-book__page-content {
+    transform: none;
+  }
+
+  .answer-book__page--right .answer-book__eyebrow {
+    margin-bottom: 22px;
+    font-size: 18px;
+  }
+
+  .answer-book__page--right .answer-body p {
+    font-size: 17px;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+  }
+
+  .answer-book__page--right .answer-body p.answer-body__placeholder {
+    font-size: 19px;
+    white-space: normal;
+  }
+
+  .answer-book__mascot,
+  .answer-book__page--right:has(.lumia-inline-error--storybook)
+    .answer-book__mascot,
+  .answer-book__page--right:has(.lumia-unanswered) .answer-book__mascot {
+    right: 8px;
+    bottom: 12px;
+    width: 112px;
+  }
+
+  .answer-book__page--right:has(.lumia-inline-error--storybook),
+  .answer-book__page--right:has(.lumia-unanswered) {
+    padding-bottom: 150px;
+  }
+
+  .answer-book__page--right .answer-body .lumia-inline-error--storybook {
+    max-width: 100%;
+    padding: 22px 16px;
+  }
+
+  .answer-book__page--right .answer-body .lumia-unanswered {
+    max-width: 100%;
+  }
+}
+
+/* タブレット：左右ページの余白とヘッダー位置を調整 */
+
+@media (min-width: 701px) and (max-width: 1000px) {
+  .answer-book {
+    width: 94%;
+    padding-top: 245px;
+  }
+
+  .answer-book__page--left {
+    padding-left: 55px;
+    padding-right: 35px;
+  }
+
+  .answer-book__page--right {
+    padding-left: 35px;
+    padding-right: 45px;
+  }
+
+  .answer-header__logo {
+    left: 0;
+    width: 220px;
+  }
+
+  .answer-book__mascot,
+  .answer-book__page--right:has(.lumia-inline-error--storybook)
+    .answer-book__mascot,
+  .answer-book__page--right:has(.lumia-unanswered) .answer-book__mascot {
+    right: -35px;
+    width: 165px;
+  }
+}
+
+/* 操作状態とキーボードフォーカス */
+
+.answer-input-form__submit:disabled {
+  opacity: 0.55;
+  cursor: wait;
+  transform: none;
+}
+
+.answer-header__home:focus-visible,
+.answer-book__navigation button:focus-visible,
+.answer-input-form__submit:focus-visible {
+  outline: 2px solid var(--lumia-navy);
+  outline-offset: 4px;
+}
+
+/* 動きを抑える設定 */
+
+@media (prefers-reduced-motion: reduce) {
+  .answer-header__home,
+  .answer-book__navigation button,
+  .answer-input-form__input,
+  .answer-input-form__submit,
+  .answer-actions__button,
+  .lumia-nav__link,
+  .lumia-nav__link::after {
+    transition: none;
+  }
+}
+
+/* ==================================================
+   19. 回答本文：改行・段落・スクロール調整
+   ================================================== */
+
+/*
+ * answer.js は回答本文を textContent で表示するため、
+ * HTMLとして解釈せず、CSSで改行をそのまま表示する。
+ */
+
+.answer-book__page--right .answer-body {
+  width: 100%;
+  max-width: none;
+  max-height: clamp(220px, calc(100vh - 600px), 300px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0 12px 18px 0;
+  color: var(--lumia-text);
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.9;
+  letter-spacing: 0.035em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(166, 126, 65, 0.45) transparent;
+}
+
+/* Chrome・Edge・Safariのスクロールバー */
+
+.answer-book__page--right .answer-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.answer-book__page--right .answer-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.answer-book__page--right .answer-body::-webkit-scrollbar-thumb {
+  background: rgba(166, 126, 65, 0.45);
+  border-radius: 10px;
+}
+
+.answer-book__page--right .answer-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(166, 126, 65, 0.7);
+}
+
+/* 初期表示の文章 */
+
+.answer-book__page--right .answer-body p.answer-body__placeholder {
+  white-space: normal;
+  font-size: 22px;
+  line-height: 1.9;
+}
+
+/* エラー・未回答表示は既存のカードデザインを優先 */
+
+.answer-book__page--right .answer-body:has(.lumia-inline-error--storybook),
+.answer-book__page--right .answer-body:has(.lumia-unanswered) {
+  max-height: none;
+  overflow: visible;
+  padding-right: 0;
+  padding-bottom: 0;
+  white-space: normal;
+}
+
+/* タブレット */
+
+@media (min-width: 701px) and (max-width: 1000px) {
+  .answer-book__page--right .answer-body {
+    max-height: clamp(200px, calc(100vh - 600px), 260px);
+    font-size: 17px;
+    line-height: 1.9;
+  }
+}
+
+/* スマートフォン */
+
+@media (max-width: 700px) {
+  .answer-book__page--right .answer-body {
+    max-height: 60vh;
+    padding: 0 8px 110px 0;
+    font-size: 16px;
+    line-height: 1.9;
+    letter-spacing: 0.025em;
+  }
+
+  .answer-book__page--right .answer-body p.answer-body__placeholder {
+    font-size: 18px;
+  }
+
+  /* スマートフォンでもエラー・未回答表示は全体を表示 */
+
+  .answer-book__page--right .answer-body:has(.lumia-inline-error--storybook),
+  .answer-book__page--right .answer-body:has(.lumia-unanswered) {
+    max-height: none;
+    overflow: visible;
+    padding-right: 0;
+    padding-bottom: 0;
+  }
+}
+/* ==================================================
    20. 回答生成中の専用ローディング画面
    ロゴ・キャラクターを使わず、光の動きで検索中を表現
    ================================================== */
@@ -1860,6 +1847,7 @@ body {
 }
 /* ==================================================
    22. 質問文のスクロール・注意書きのはみ出し調整
+   変更範囲：質問文の表示領域と右ページ下部の注意書きのみ
    ================================================== */
 
 /*
@@ -2254,5 +2242,35 @@ body {
 
     padding-right: 0;
     padding-bottom: 0;
+  }
+}
+/* ==================================================
+   23. 質問本文の文字サイズ調整
+   PC・タブレット・スマートフォン
+   ================================================== */
+
+/* PC */
+
+.answer-book__page--left .answer-question {
+  font-size: 19px;
+  line-height: 1.6;
+  letter-spacing: 0.025em;
+}
+
+/* タブレット */
+
+@media (min-width: 701px) and (max-width: 1000px) {
+  .answer-book__page--left .answer-question {
+    font-size: 17px;
+  }
+}
+
+/* スマートフォン */
+
+@media (max-width: 700px) {
+  .answer-book__page--left .answer-question {
+    font-size: 15px;
+    line-height: 1.6;
+    letter-spacing: 0.02em;
   }
 }
