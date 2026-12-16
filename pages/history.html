@@ -100,14 +100,10 @@
 
   <body class="history-page">
     <main class="history-screen">
-      <!-- =========================================
-           背景
-      ========================================== -->
+      <!-- 背景 -->
       <div class="history-screen__background" aria-hidden="true"></div>
 
-      <!-- =========================================
-           ヘッダー
-      ========================================== -->
+      <!-- ヘッダー -->
       <header class="history-header">
         <a
           class="history-header__logo"
@@ -118,28 +114,28 @@
         </a>
 
         <div class="history-header__actions">
-        <nav
-          class="history-header__navigation"
-          aria-label="メインナビゲーション"
-        >
-        <a href="./home.html" class="history-header__link"> ホーム </a>
-        <a
-            href="./history.html"
-            class="history-header__link history-header__link--active"
-            aria-current="page"
+          <nav
+            class="history-header__navigation"
+            aria-label="メインナビゲーション"
           >
-            質問履歴
-          </a>
-        <a href="./about.html" class="history-header__link">
-            LumiAについて
-          </a>
-        <a href="./howto.html" class="history-header__link"> 使い方 </a>
-        <a href="./faq.html" class="history-header__link"> よくある質問 </a>
-      </nav>
+            <a href="./home.html" class="history-header__link">ホーム</a>
+            <a
+              href="./history.html"
+              class="history-header__link history-header__link--active"
+              aria-current="page"
+            >
+              質問履歴
+            </a>
+            <a href="./about.html" class="history-header__link">
+              LumiAについて
+            </a>
+            <a href="./howto.html" class="history-header__link">使い方</a>
+            <a href="./faq.html" class="history-header__link"> よくある質問 </a>
+          </nav>
 
-        <button class="lumia-logout-button" type="button" data-lumia-logout>
-          ログアウト
-        </button>
+          <button class="lumia-logout-button" type="button" data-lumia-logout>
+            ログアウト
+          </button>
         </div>
 
         <!-- モバイル専用ナビゲーション -->
@@ -147,37 +143,33 @@
           class="history-mobile-navigation"
           aria-label="モバイルナビゲーション"
         >
-        <a href="./home.html" class="history-mobile-navigation__link">
+          <a href="./home.html" class="history-mobile-navigation__link">
             <span class="history-mobile-navigation__label">ホーム</span>
           </a>
-        <a
+          <a
             href="./history.html"
             class="history-mobile-navigation__link history-mobile-navigation__link--active"
             aria-current="page"
           >
-            <span class="history-mobile-navigation__label"> 質問履歴 </span>
+            <span class="history-mobile-navigation__label">質問履歴</span>
           </a>
-        <a href="./about.html" class="history-mobile-navigation__link">
+          <a href="./about.html" class="history-mobile-navigation__link">
             <span class="history-mobile-navigation__label">
               LumiAについて
             </span>
           </a>
-        <a href="./howto.html" class="history-mobile-navigation__link">
+          <a href="./howto.html" class="history-mobile-navigation__link">
             <span class="history-mobile-navigation__label">使い方</span>
           </a>
-        <a href="./faq.html" class="history-mobile-navigation__link">
-            <span class="history-mobile-navigation__label"> よくある質問 </span>
+          <a href="./faq.html" class="history-mobile-navigation__link">
+            <span class="history-mobile-navigation__label">よくある質問</span>
           </a>
-      </nav>
+        </nav>
       </header>
 
-      <!-- =========================================
-           メインコンテンツ
-      ========================================== -->
+      <!-- メインコンテンツ -->
       <div class="history-main">
-        <!-- =======================================
-             タイトル
-        ======================================== -->
+        <!-- タイトル -->
         <section class="history-intro">
           <div class="history-intro__label">
             <span class="history-intro__label-line" aria-hidden="true"></span>
@@ -194,12 +186,10 @@
           </p>
         </section>
 
-        <!-- =========================================
-             履歴検索
-        ========================================== -->
+        <!-- 履歴検索 -->
         <section class="history-search" aria-label="質問履歴を検索">
           <div class="history-search__heading">
-            <span class="history-search__eyebrow"> SEARCH </span>
+            <span class="history-search__eyebrow">SEARCH</span>
 
             <label class="history-search__label" for="history-search-input">
               過去の質問を探す
@@ -220,7 +210,6 @@
                 stroke="currentColor"
                 stroke-width="1.7"
               />
-
               <path
                 d="M16 16L21 21"
                 stroke="currentColor"
@@ -244,15 +233,11 @@
           </div>
         </section>
 
-        <!-- =========================================
-             履歴一覧
-        ========================================== -->
+        <!-- 履歴一覧 -->
         <section class="history-content" aria-label="質問履歴一覧">
-          <!-- 見出し -->
           <div class="history-content__heading">
             <div>
               <p class="history-content__eyebrow">HISTORY LIST</p>
-
               <h2 class="history-content__title">これまでの質問</h2>
             </div>
 
@@ -265,9 +250,7 @@
             </p>
           </div>
 
-          <!-- =====================================
-               絞り込み
-          ====================================== -->
+          <!-- 絞り込み -->
           <div
             class="history-filter"
             role="group"
@@ -301,9 +284,7 @@
             </button>
           </div>
 
-          <!-- =====================================
-               質問履歴一覧
-          ====================================== -->
+          <!-- 質問履歴一覧 -->
           <div
             class="history-list"
             id="history-list"
@@ -311,9 +292,7 @@
             aria-busy="true"
           ></div>
 
-          <!-- =====================================
-               すべて表示・5件に戻す
-          ====================================== -->
+          <!-- すべて表示・5件に戻す -->
           <div class="history-more" id="history-more" hidden>
             <button
               class="history-more__button"
@@ -322,7 +301,7 @@
               aria-expanded="false"
               aria-controls="history-list"
             >
-              <span id="history-more-label"> すべて表示 </span>
+              <span id="history-more-label">すべて表示</span>
 
               <svg
                 class="history-more__icon"
@@ -341,9 +320,7 @@
             </button>
           </div>
 
-          <!-- =====================================
-               履歴なし・検索結果なし
-          ====================================== -->
+          <!-- 履歴なし・検索結果なし -->
           <div class="history-empty" id="history-empty" hidden>
             <div class="history-empty__icon" aria-hidden="true">
               <svg viewBox="0 0 64 64" fill="none">
@@ -353,14 +330,12 @@
                   stroke-width="2"
                   stroke-linejoin="round"
                 />
-
                 <path
                   d="M40 10V21H50"
                   stroke="currentColor"
                   stroke-width="2"
                   stroke-linejoin="round"
                 />
-
                 <path
                   d="M24 31H42M24 39H42M24 47H36"
                   stroke="currentColor"
@@ -380,31 +355,13 @@
             >
               LumiAに質問すると、ここに履歴が表示されます。
             </p>
-
-            <a href="./home.html" class="history-empty__link">
-              <span>質問してみる</span>
-
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M5 12H19M12 5L19 12L12 19"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </a>
           </div>
 
-          <!-- =====================================
-               エラー表示領域
-          ====================================== -->
+          <!-- エラー表示領域 -->
           <div id="history-error-container" aria-live="assertive"></div>
         </section>
 
-        <!-- =========================================
-             履歴ページ案内・コーギくん
-        ========================================== -->
+        <!-- 履歴ページ案内・コーギくん -->
         <section class="history-footer">
           <div class="history-footer__mascot">
             <img

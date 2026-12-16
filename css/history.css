@@ -926,8 +926,8 @@ Storybook Library × Learning
   line-height: 1.9;
 }
 
-.history-page .history-empty__link,
-.history-page .history-empty__link:visited {
+.history-empty__link,
+.history-empty__link:visited {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -992,6 +992,9 @@ Storybook Library × Learning
 
   border: 1px solid rgb(184 135 67 / 22%);
   border-radius: var(--history-radius-large);
+
+  /* PC版：案内エリア全体を左へ15px移動 */
+  transform: translateX(-15px);
 }
 
 .history-footer__mascot {
@@ -1304,6 +1307,9 @@ Storybook Library × Learning
     margin-bottom: 40px;
     padding: 30px 20px;
     text-align: center;
+
+    /* スマートフォン版は中央配置を維持 */
+    transform: none;
   }
 
   .history-footer__mascot {
