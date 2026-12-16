@@ -226,7 +226,6 @@ body {
   letter-spacing: 0.03em;
   overflow-wrap: anywhere;
 }
-
 /* 質問文のスクロール対応 */
 
 .answer-book__page--left .answer-question {
@@ -1756,7 +1755,6 @@ body {
 /* ==================================================
    動きを抑える設定
    ================================================== */
-
 @media (prefers-reduced-motion: reduce) {
   .answer-loading,
   .answer-loading *,
@@ -2253,5 +2251,126 @@ body {
 
     padding-right: 0;
     padding-bottom: 0;
+  }
+}
+
+/* ==================================================
+   23. PC版：文字サイズとページ内バランスの最終調整
+   スマートフォン・タブレットの既存設定には影響させない
+   ================================================== */
+
+@media (min-width: 1001px) {
+  /* 左ページ：質問見出し */
+  .answer-book__page--left .answer-book__eyebrow {
+    margin-bottom: 22px;
+    font-size: 17px;
+    line-height: 1.6;
+    letter-spacing: 0.07em;
+  }
+
+  /* 左ページ：質問本文 */
+  .answer-book__page--left .answer-question {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.8;
+    letter-spacing: 0.025em;
+    max-height: clamp(150px, 32vh, 280px);
+    padding-right: 10px;
+  }
+
+  /* 右ページ：回答見出し */
+  .answer-book__page--right .answer-book__eyebrow {
+    margin-bottom: 28px;
+    font-size: 18px;
+    line-height: 1.55;
+    letter-spacing: 0.07em;
+  }
+
+  /* 右ページ：回答本文 */
+  .answer-book__page--right .answer-body {
+    max-height: clamp(180px, 34vh, 290px);
+    font-size: 15px;
+    line-height: 1.85;
+    letter-spacing: 0.02em;
+    padding-right: 10px;
+    padding-bottom: 12px;
+  }
+
+  .answer-book__page--right .answer-body p {
+    margin-bottom: 14px;
+    font-size: 15px;
+    line-height: 1.85;
+    letter-spacing: 0.02em;
+  }
+
+  /* 回答待ちの初期メッセージ */
+  .answer-book__page--right .answer-body p.answer-body__placeholder {
+    font-size: 18px;
+    line-height: 1.7;
+    white-space: normal;
+  }
+
+  /* 参考資料 */
+  .answer-book__page--right .answer-references,
+  .answer-book__page--right .answer-references__list {
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .answer-book__page--right .answer-references__title {
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  /* AI回答の注意書き */
+  .answer-disclaimer {
+    gap: 7px;
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 7px;
+  }
+
+  .answer-disclaimer__title {
+    font-size: 10px;
+    line-height: 1.45;
+  }
+
+  .answer-disclaimer__text {
+    font-size: 9px;
+    line-height: 1.55;
+  }
+
+  /* エラー・未回答メッセージもPC画面では控えめに */
+  .answer-book__page--right
+    .lumia-inline-error--storybook
+    .lumia-inline-error__message {
+    font-size: 18px;
+    line-height: 1.6;
+  }
+
+  .answer-book__page--right
+    .lumia-inline-error--storybook
+    .lumia-inline-error__description {
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .answer-book__page--right .answer-body .lumia-unanswered__title {
+    font-size: 18px;
+    line-height: 1.6;
+  }
+
+  .answer-book__page--right .answer-body .lumia-unanswered__description {
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .answer-book__page--right .answer-body .lumia-unanswered__guide-title {
+    font-size: 14px;
+  }
+
+  .answer-book__page--right .answer-body .lumia-unanswered__guide-description {
+    font-size: 13px;
+    line-height: 1.75;
   }
 }
