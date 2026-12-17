@@ -2649,57 +2649,127 @@ body {
 }
 
 /* ==================================================
-   26. LumiA 回答画面の最終レイアウト調整
-   本文・コーギくん・注意書きの既存配置を維持
+   26. 回答画面の微調整（矢印・コーギくん）
+   PC／タブレットの見開きレイアウトのみ調整。
+   本文スクロールやページ全体の位置には影響させない。
    ================================================== */
-
-/* PC・タブレット */
 @media (min-width: 701px) {
-  /* 回答本文とコーギくんの重なりを防止 */
+  /* スクロール案内を少し右へ、下へ移動 */
+  .answer-book__page--right .answer-scroll-hint {
+    transform: translate(14px, 6px);
+  }
+
+  /* 矢印本体に設定されていた上方向の移動を解除 */
+  .answer-book__page--right .answer-scroll-hint__arrow {
+    transform: translateY(0);
+  }
+
+  /* コーギくんを右へ約20px */
+  .answer-book__page--right .answer-book__mascot {
+    right: -110px;
+  }
+}
+
+/* ==================================================
+   27. 最終位置調整（PC／タブレット）
+   ================================================== */
+@media (min-width: 701px) {
+  /* 見出し側に見えているスクロール案内を下へ。
+     本文領域のレイアウト寸法は変更しない */
+  .answer-book__page--right .answer-scroll-hint {
+    transform: translate(28px, 18px) !important;
+  }
+
+  /* 矢印のアイコン自体も下へ移動 */
+  .answer-book__page--right .answer-scroll-hint__arrow,
+  .answer-book__page--right .answer-scroll-hint__arrow svg {
+    transform: translateY(12px) !important;
+  }
+
+  /* 本文内の小さい矢印をさらに右へ */
+  .answer-book__page--right .answer-scroll-hint {
+    margin-left: 18px;
+  }
+
+  /* コーギくんを右へ少し追加移動 */
+  .answer-book__page--right .answer-book__mascot {
+    right: -130px !important;
+  }
+}
+
+/* スマホは従来位置を維持 */
+@media (max-width: 700px) {
+  .answer-book__page--right .answer-scroll-hint,
+  .answer-book__page--right .answer-scroll-hint__arrow,
+  .answer-book__page--right .answer-scroll-hint__arrow svg {
+    transform: none !important;
+  }
+}
+
+/* ==================================================
+   28. PC／タブレット：回答本文の幅を広げ、スクロール位置を右へ
+   ================================================== */
+@media (min-width: 701px) {
+  /* コーギくん側の余白を必要最小限にし、回答本文を広く使う */
   .answer-book__page--right .answer-body {
     box-sizing: border-box;
+    width: calc(100% - 72px) !important;
+    max-width: calc(100% - 72px) !important;
+    margin-right: 0;
+    padding-right: 12px;
+  }
+
+  /* スクロール案内も本文幅に合わせて少し右へ */
+  .answer-book__page--right .answer-scroll-hint {
+    width: calc(100% - 72px) !important;
+    max-width: calc(100% - 72px) !important;
+    margin-left: 22px !important;
+    transform: translate(0, 18px) !important;
+  }
+
+  .answer-book__page--right .answer-scroll-hint__arrow,
+  .answer-book__page--right .answer-scroll-hint__arrow svg {
+    transform: none !important;
+  }
+}
+
+/* スマートフォン版は従来の全幅表示を維持 */
+@media (max-width: 700px) {
+  .answer-book__page--right .answer-body {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .answer-book__page--right .answer-scroll-hint {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: auto !important;
+    transform: none !important;
+  }
+}
+
+/* ==================================================
+   29. PC／タブレット：回答本文の表示幅・文字サイズ調整
+   ================================================== */
+@media (min-width: 701px) {
+  .answer-book__page--right .answer-body {
+    /* スクロールバーを右へ寄せつつ、本文の横幅も少し拡張 */
     width: calc(100% - 48px) !important;
     max-width: calc(100% - 48px) !important;
     margin-left: 0 !important;
     margin-right: 0 !important;
-    padding-right: 12px;
 
+    /* 文字を少し小さくして、一画面に入る情報量を増やす */
     font-size: 16px !important;
     line-height: 1.75 !important;
     letter-spacing: 0.02em !important;
 
+    /* 縦方向の表示領域も拡大 */
     max-height: clamp(240px, 48vh, 360px) !important;
-  }
-
-  /* コーギくんの位置を維持 */
-  .answer-book__page--right .answer-book__mascot {
-    right: -130px !important;
-  }
-
-  /* 注意書きの位置を維持 */
-  .answer-book__page--right .answer-disclaimer {
-    top: 45px !important;
-  }
-
-  /* スクロール案内の位置を統一 */
-  .answer-book__page--right .answer-scroll-hint {
-    grid-column: 1;
-    grid-row: 2;
-    position: relative;
-    align-self: end;
-    justify-self: start;
-
-    width: calc(100% - 48px);
-    height: 36px;
-    margin: 0 0 0 22px;
-
-    z-index: 5;
-    pointer-events: none;
-    transform: translateY(12px);
   }
 }
 
-/* タブレット */
+/* タブレットは画面高に合わせて高さを抑え、はみ出しを防止 */
 @media (min-width: 701px) and (max-width: 1000px) {
   .answer-book__page--right .answer-body {
     font-size: 15px !important;
@@ -2707,60 +2777,72 @@ body {
   }
 }
 
+/* スマートフォンの文字サイズ・幅・スクロール設定は変更しない */
+
 /* ==================================================
-   27. LumiA Elegant Scroll Guide
-   静かな光・繊細なライン・ゆるやかな浮遊
+   30. 最終微調整：スクロール矢印を下へ・注意書きを上へ
+   PC版のみ。本文幅・スクロール領域・スマホ版は変更しない。
    ================================================== */
+@media (min-width: 1001px) {
+  /* 下向き矢印を現在位置から8px下げる */
+  .answer-book__page--right .answer-scroll-hint {
+    transform: translate(28px, 26px) !important;
+  }
 
-/* 案内全体 */
-.answer-scroll-hint {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
+  /* 注意書きを現在位置から15px上げる（top: 60px → 45px） */
+  .answer-book__page--right .answer-disclaimer {
+    top: 45px !important;
+  }
 }
 
-/* 矢印本体 */
-.answer-scroll-hint__arrow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* ==================================================
+   31. LumiA スクロール案内を上品に演出
+   位置・レイアウトは変更せず、矢印の見た目と動きだけ調整
+   ================================================== */
+@media (min-width: 701px) {
+  .answer-book__page--right .answer-scroll-hint__arrow {
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(167, 122, 63, 0.28);
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 50% 35%,
+      rgba(255, 250, 229, 0.92) 0%,
+      rgba(238, 216, 170, 0.42) 100%
+    );
+    box-shadow:
+      0 2px 5px rgba(116, 77, 30, 0.12),
+      inset 0 1px 2px rgba(255, 255, 255, 0.8);
+    animation: answerScrollElegant 2s ease-in-out infinite;
+    transition:
+      box-shadow 0.25s ease,
+      background 0.25s ease;
+  }
 
-  width: 46px;
-  height: 30px;
+  .answer-book__page--right .answer-scroll-hint__arrow svg {
+    width: 20px;
+    height: 20px;
+    stroke: #9b6b2e;
+    stroke-width: 1.8;
+    filter: drop-shadow(0 1px 1px rgba(120, 80, 32, 0.14));
+  }
 
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-
-  animation: lumiaScrollFloat 2.6s ease-in-out infinite;
-  will-change: transform, opacity;
+  .answer-book__page--right
+    .answer-scroll-hint:hover
+    .answer-scroll-hint__arrow {
+    box-shadow:
+      0 3px 8px rgba(116, 77, 30, 0.18),
+      0 0 0 3px rgba(197, 157, 91, 0.1),
+      inset 0 1px 2px rgba(255, 255, 255, 0.9);
+  }
 }
 
-/* 繊細なライン */
-.answer-scroll-hint__arrow svg {
-  display: block;
-
-  width: 42px;
-  height: 26px;
-
-  fill: none;
-  stroke: #a58b65;
-  stroke-width: 1.25;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-
-  opacity: 0.88;
-  filter: none;
-}
-
-/* 静かに浮かび上がる動き */
-@keyframes lumiaScrollFloat {
+/* ゆっくり浮かび、少し光がやわらぐ控えめな動き */
+@keyframes answerScrollElegant {
   0%,
   100% {
-    transform: translateY(-1px);
-    opacity: 0.62;
+    transform: translateY(0);
+    opacity: 0.88;
   }
 
   50% {
@@ -2769,55 +2851,23 @@ body {
   }
 }
 
-/* ==================================================
-   28. スマートフォン
-   ================================================== */
-
+/* スマホでは小さくシンプルに。動きは同じく控えめ */
 @media (max-width: 700px) {
-  .answer-book__page--right .answer-body {
-    width: 100% !important;
-    max-width: 100% !important;
+  .answer-book__page--right .answer-scroll-hint__arrow {
+    border: 1px solid rgba(167, 122, 63, 0.22);
+    border-radius: 50%;
+    background: rgba(255, 248, 224, 0.5);
+    animation: answerScrollElegant 2s ease-in-out infinite;
   }
 
-  .answer-book__page--right .answer-scroll-hint {
-    grid-column: 1;
-    grid-row: 2;
-
-    width: 100%;
-    height: 30px;
-    margin: 0;
-
-    align-self: end;
-    justify-self: center;
-
-    transform: none;
-  }
-
-  .answer-scroll-hint__arrow {
-    width: 42px;
-    height: 28px;
-  }
-
-  .answer-scroll-hint__arrow svg {
-    width: 38px;
-    height: 24px;
-    stroke-width: 1.2;
+  .answer-book__page--right .answer-scroll-hint__arrow svg {
+    stroke: #9b6b2e;
+    stroke-width: 1.7;
   }
 }
 
-/* ==================================================
-   29. 共通設定
-   ================================================== */
-
-/* 非表示時に空白を残さない */
-.answer-scroll-hint[hidden] {
-  display: none !important;
-}
-
-/* 動きを抑える設定に対応 */
 @media (prefers-reduced-motion: reduce) {
-  .answer-scroll-hint__arrow {
+  .answer-book__page--right .answer-scroll-hint__arrow {
     animation: none !important;
-    will-change: auto;
   }
 }
