@@ -2997,3 +2997,57 @@ body {
     height: 7px !important;
   }
 }
+
+/* ==================================================
+   34. LumiA 回答スクロール案内：丸みのある可愛い二重矢印
+   既存の2段構成を維持し、線と間隔を柔らかく整える。
+   ================================================== */
+
+.answer-book__page--right .answer-scroll-hint__arrow {
+  width: 36px !important;
+  height: 34px !important;
+  animation: lumiAAnswerArrowFloat 2s ease-in-out infinite !important;
+}
+
+/* 上段の矢印：細すぎず、角を丸くして柔らかな印象に */
+.answer-book__page--right .answer-scroll-hint__arrow svg {
+  width: 20px !important;
+  height: 17px !important;
+  stroke: #b59a6b !important;
+  stroke-width: 1.9 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  filter: drop-shadow(0 1px 1px rgba(160, 124, 72, 0.12)) !important;
+}
+
+/* 下段の矢印：角を丸めたV字で、2段目をくっきり */
+.answer-book__page--right .answer-scroll-hint__arrow::after {
+  top: 14px !important;
+  width: 9px !important;
+  height: 9px !important;
+  border-right: 1.9px solid #b59a6b !important;
+  border-bottom: 1.9px solid #b59a6b !important;
+  border-radius: 0 0 2px 0 !important;
+  opacity: 0.9 !important;
+}
+
+/* スマホ用：少しコンパクトにしつつ、二重感を保つ */
+@media (max-width: 700px) {
+  .answer-book__page--right .answer-scroll-hint__arrow {
+    width: 32px !important;
+    height: 30px !important;
+  }
+
+  .answer-book__page--right .answer-scroll-hint__arrow svg {
+    width: 18px !important;
+    height: 15px !important;
+    stroke-width: 1.8 !important;
+  }
+
+  .answer-book__page--right .answer-scroll-hint__arrow::after {
+    top: 12px !important;
+    width: 8px !important;
+    height: 8px !important;
+    border-width: 1.8px !important;
+  }
+}
