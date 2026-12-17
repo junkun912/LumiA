@@ -2871,3 +2871,69 @@ body {
     animation: none !important;
   }
 }
+
+/* ==================================================
+   32. LumiA 回答スクロール案内：シンプルな二重矢印
+   丸・背景・装飾なし。矢印だけを上下にゆっくり動かす。
+   ================================================== */
+
+.answer-book__page--right .answer-scroll-hint__arrow {
+  width: 32px;
+  height: 32px;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  animation: lumiAAnswerArrowFloat 1.8s ease-in-out infinite !important;
+}
+
+.answer-book__page--right .answer-scroll-hint__arrow svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: #b39a70 !important;
+  stroke-width: 1.45 !important;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: none !important;
+  opacity: 0.92;
+}
+
+/* 矢印本体の位置を保ちながら、上下にふわっと動かす */
+@keyframes lumiAAnswerArrowFloat {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 4px;
+  }
+}
+
+/* スマートフォンでも丸や背景を付けず、同じデザインに統一 */
+@media (max-width: 700px) {
+  .answer-book__page--right .answer-scroll-hint__arrow {
+    width: 28px;
+    height: 28px;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .answer-book__page--right .answer-scroll-hint__arrow svg {
+    width: 22px;
+    height: 22px;
+    stroke: #b39a70 !important;
+    stroke-width: 1.45 !important;
+  }
+}
+
+/* 動きを抑える設定 */
+@media (prefers-reduced-motion: reduce) {
+  .answer-book__page--right .answer-scroll-hint__arrow {
+    animation: none !important;
+    translate: 0 0;
+  }
+}
