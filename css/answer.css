@@ -2289,17 +2289,24 @@ body {
   letter-spacing: 0.02em;
 }
 
-/* 注意書きカード：右ページ左下にコンパクト配置 */
+/* 注意書きカード：右ページ下部に配置 */
 .answer-disclaimer {
-  position: absolute;
-  left: 35px;
-  bottom: 25px;
-  width: 75%;
+  position: static;
+  box-sizing: border-box;
+  align-self: center;
+
+  width: 85%;
   max-width: 390px;
-  margin-top: 0;
-  padding: 8px 10px;
+
+  margin: 14px auto 0;
+  padding: 8px 12px;
+
   gap: 7px;
-  z-index: 5;
+  z-index: auto;
+
+  background: rgba(246, 233, 207, 0.85);
+  border: 1px solid rgba(184, 135, 67, 0.2);
+  border-radius: 8px;
 }
 
 /* 注意書きタイトル */
