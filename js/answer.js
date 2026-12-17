@@ -83,6 +83,7 @@ const elements = {
   screen: null,
   question: null,
   answerBody: null,
+  scrollHint: null,
 
   questionForm: null,
   questionInput: null,
@@ -129,6 +130,7 @@ export function initializeAnswerPage() {
   elements.screen = currentScreen;
   elements.question = document.querySelector("#answer-question");
   elements.answerBody = document.querySelector("#answer-body");
+  elements.scrollHint = document.querySelector("#answerScrollHint");
 
   elements.questionForm = document.querySelector("#answer-question-form");
   elements.questionInput = document.querySelector("#answer-question-input");
@@ -166,6 +168,9 @@ export function initializeAnswerPage() {
 
     // イベント設定
     setupEventListeners();
+
+    // 回答スクロール案内の設定
+    setupAnswerScrollHint();
 
     // 質問内容を取得
     const question = getStoredQuestion();
@@ -764,6 +769,11 @@ function setQuestionFormDisabled(disabled) {
 function clearPreviousAnswer() {
   elements.answerBody.replaceChildren();
 
+  // スクロール案内を非表示
+  if (elements.scrollHint) {
+    elements.scrollHint.classList.add("is-hidden");
+  }
+
   // 既存のインラインエラーも削除
   if (window.LumiAError?.clearInline) {
     window.LumiAError.clearInline(elements.answerBody);
@@ -794,6 +804,59 @@ async function requestAnswer(question) {
 }
 
 // ==================================================
+// 21.5 回答スクロール案内
+// ==================================================
+
+function updateAnswerScrollHint() {
+  const answerBody = elements.answerBody;
+  const scrollHint = elements.scrollHint;
+
+  if (!answerBody || !scrollHint) {
+    return;
+  }
+
+  // 本文がスクロール可能か確認
+  const canScroll = answerBody.scrollHeight > answerBody.clientHeight + 5;
+
+  // 最下部まで読んだか確認
+  const isAtBottom =
+    answerBody.scrollTop + answerBody.clientHeight >=
+    answerBody.scrollHeight - 5;
+
+  // スクロール不要、または最後まで読んだ場合は非表示
+  scrollHint.classList.toggle("is-hidden", !canScroll || isAtBottom);
+}
+
+// スクロール案内のイベント設定
+function setupAnswerScrollHint() {
+  const answerBody = elements.answerBody;
+
+  if (!answerBody || !elements.scrollHint) {
+    return;
+  }
+
+  // 本文をスクロールしたときに再判定
+  answerBody.addEventListener("scroll", updateAnswerScrollHint);
+
+  // 画面サイズ変更時にも再判定
+  window.addEventListener("resize", updateAnswerScrollHint);
+
+  // 回答内容や本文サイズの変化を監視
+  const observer = new MutationObserver(() => {
+    requestAnimationFrame(updateAnswerScrollHint);
+  });
+
+  observer.observe(answerBody, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
+
+  // 初期状態は非表示
+  elements.scrollHint.classList.add("is-hidden");
+}
+
+// ==================================================
 // 22. AI回答の表示
 // ==================================================
 
@@ -816,6 +879,9 @@ function displayAnswer(result) {
 
   // 回答欄をクリアして本文を追加
   elements.answerBody.replaceChildren(answerParagraph);
+
+  // 回答本文の表示後にスクロール案内を判定
+  requestAnimationFrame(updateAnswerScrollHint);
 }
 
 // ==================================================
