@@ -2937,3 +2937,63 @@ body {
     translate: 0 0;
   }
 }
+
+/* ==================================================
+   33. LumiA 回答スクロール案内：二重下向き矢印を確実に表示
+   SVGの矢印を上段にし、CSSで下段のV字を追加する。
+   ================================================== */
+
+.answer-book__page--right .answer-scroll-hint__arrow {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  width: 34px !important;
+  height: 30px !important;
+  overflow: visible !important;
+}
+
+.answer-book__page--right .answer-scroll-hint__arrow svg {
+  position: absolute !important;
+  top: 0 !important;
+  left: 50% !important;
+  width: 19px !important;
+  height: 16px !important;
+  transform: translateX(-50%) !important;
+  stroke: #b39a70 !important;
+  stroke-width: 1.7 !important;
+  opacity: 0.95 !important;
+}
+
+/* 下段のV字。SVGに依存せず、必ず2段目を描画する */
+.answer-book__page--right .answer-scroll-hint__arrow::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 11px !important;
+  left: 50% !important;
+  width: 8px !important;
+  height: 8px !important;
+  border-right: 1.7px solid #b39a70 !important;
+  border-bottom: 1.7px solid #b39a70 !important;
+  transform: translateX(-50%) rotate(45deg) !important;
+  box-sizing: border-box !important;
+  opacity: 0.95 !important;
+}
+
+@media (max-width: 700px) {
+  .answer-book__page--right .answer-scroll-hint__arrow {
+    width: 30px !important;
+    height: 27px !important;
+  }
+
+  .answer-book__page--right .answer-scroll-hint__arrow svg {
+    width: 17px !important;
+    height: 14px !important;
+  }
+
+  .answer-book__page--right .answer-scroll-hint__arrow::after {
+    top: 10px !important;
+    width: 7px !important;
+    height: 7px !important;
+  }
+}
