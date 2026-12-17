@@ -2669,3 +2669,39 @@ body {
     right: -110px;
   }
 }
+
+/* ==================================================
+   27. 最終位置調整（PC／タブレット）
+   ================================================== */
+@media (min-width: 701px) {
+  /* 見出し側に見えているスクロール案内を下へ。
+     本文領域のレイアウト寸法は変更しない */
+  .answer-book__page--right .answer-scroll-hint {
+    transform: translate(28px, 18px) !important;
+  }
+
+  /* 矢印のアイコン自体も下へ移動 */
+  .answer-book__page--right .answer-scroll-hint__arrow,
+  .answer-book__page--right .answer-scroll-hint__arrow svg {
+    transform: translateY(12px) !important;
+  }
+
+  /* 本文内の小さい矢印をさらに右へ */
+  .answer-book__page--right .answer-scroll-hint {
+    margin-left: 18px;
+  }
+
+  /* コーギくんを右へ少し追加移動 */
+  .answer-book__page--right .answer-book__mascot {
+    right: -130px !important;
+  }
+}
+
+/* スマホは従来位置を維持 */
+@media (max-width: 700px) {
+  .answer-book__page--right .answer-scroll-hint,
+  .answer-book__page--right .answer-scroll-hint__arrow,
+  .answer-book__page--right .answer-scroll-hint__arrow svg {
+    transform: none !important;
+  }
+}
