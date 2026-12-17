@@ -2598,3 +2598,52 @@ body {
 .answer-scroll-hint[hidden] {
   display: none !important;
 }
+
+/* ==================================================
+   26. 回答本文とコーギくんの重なり防止・スクロール矢印位置調整
+   ================================================== */
+
+@media (min-width: 701px) {
+  /* イラスト側に本文が入り込まないよう右側に余白を確保 */
+  .answer-book__page--right .answer-body {
+    box-sizing: border-box;
+    width: calc(100% - 112px);
+    max-width: calc(100% - 112px);
+    margin-right: auto;
+    padding-right: 8px;
+  }
+
+  /* スクロール案内を本文エリアの中央寄りに置き、耳の位置から離す */
+  .answer-book__page--right .answer-scroll-hint {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    align-self: end;
+    width: calc(100% - 112px);
+    max-width: calc(100% - 112px);
+    margin: 0;
+    transform: translate(0, -10px);
+    z-index: 5;
+  }
+
+  .answer-book__page--right .answer-scroll-hint__arrow {
+    transform: translateY(-8px);
+  }
+
+  /* 注意書きはさらに40px上げて、本の右ページ内に収める */
+  .answer-book__page--right .answer-disclaimer {
+    top: 60px;
+  }
+}
+
+/* スマホは縦並びのまま、本文とイラストの既存配置を維持 */
+@media (max-width: 700px) {
+  .answer-book__page--right .answer-body {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .answer-book__page--right .answer-scroll-hint {
+    transform: translateY(-4px);
+  }
+}
