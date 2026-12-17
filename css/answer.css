@@ -1891,8 +1891,8 @@ body {
   min-width: 0;
   min-height: 0;
 
-  /* 質問本文の表示領域 */
-  max-height: clamp(180px, 40vh, 330px);
+  /* 質問本文の表示領域：5行まで */
+  max-height: calc(1.55em * 5);
 
   /* 文字サイズ・行間 */
   font-size: 16px;
