@@ -2647,3 +2647,25 @@ body {
     transform: translateY(-4px);
   }
 }
+
+/* ==================================================
+   26. 回答画面の微調整（矢印・コーギくん）
+   PC／タブレットの見開きレイアウトのみ調整。
+   本文スクロールやページ全体の位置には影響させない。
+   ================================================== */
+@media (min-width: 701px) {
+  /* スクロール案内を少し右へ、下へ移動 */
+  .answer-book__page--right .answer-scroll-hint {
+    transform: translate(14px, 6px);
+  }
+
+  /* 矢印本体に設定されていた上方向の移動を解除 */
+  .answer-book__page--right .answer-scroll-hint__arrow {
+    transform: translateY(0);
+  }
+
+  /* コーギくんを右へ約20px */
+  .answer-book__page--right .answer-book__mascot {
+    right: -110px;
+  }
+}
