@@ -2502,7 +2502,7 @@ body {
     justify-self: center;
     align-self: start;
     position: relative;
-    top: 100px;
+    top: 60px; /* 以前より40px上げて、本の右ページ内に収める */
     transform: none;
     margin: 14px auto 0;
   }
