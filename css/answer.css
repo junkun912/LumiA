@@ -183,7 +183,7 @@ body {
   min-height: 560px;
   padding-left: 150px;
   padding-right: 80px;
-  padding-top: 65px;
+  padding-top: 50px;
 }
 
 /* 右ページ */
@@ -231,14 +231,24 @@ body {
 
 .answer-book__page--left .answer-question {
   flex: 0 1 auto;
+  min-width: 0;
   min-height: 0;
-  max-height: clamp(180px, 38vh, 340px);
+  max-height: clamp(180px, 40vh, 330px);
+
+  font-size: 16px;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+
   overflow-x: hidden;
   overflow-y: auto;
-  padding-right: 12px;
+
+  padding-right: 10px;
+
   overflow-wrap: anywhere;
   word-break: normal;
+
   overscroll-behavior: contain;
+
   scrollbar-width: thin;
   scrollbar-color: rgba(166, 126, 65, 0.45) transparent;
 }
@@ -482,7 +492,7 @@ body {
 }
 
 .answer-book__page--right .answer-book__page-content {
-  transform: translateY(-70px);
+  transform: translateY(-100px);
 }
 
 /* ==================================================
@@ -1876,18 +1886,23 @@ body {
    22-1. 左ページ：質問文のスクロール
    -------------------------------------------------- */
 
-/* 短い質問は自然な高さ、長い質問は内部スクロール */
-
 .answer-book__page--left .answer-question {
   flex: 0 1 auto;
   min-width: 0;
   min-height: 0;
-  max-height: clamp(160px, 38vh, 320px);
+
+  /* 質問本文の表示領域 */
+  max-height: clamp(180px, 40vh, 330px);
+
+  /* 文字サイズ・行間 */
+  font-size: 16px;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
 
   overflow-x: hidden;
   overflow-y: auto;
 
-  padding-right: 12px;
+  padding-right: 10px;
 
   overflow-wrap: anywhere;
   word-break: normal;
