@@ -2796,11 +2796,11 @@ body {
 }
 
 /* ==================================================
-   31. LumiA 絵本風スクロール矢印
-   矢印のみ・やさしい上下アニメーション
+   31. LumiA Elegant Scroll Guide
+   静かな光と繊細なラインのスクロール案内
    ================================================== */
 
-/* 案内全体：既存グリッド位置を維持 */
+/* 案内全体：既存の配置を維持 */
 .answer-book__page--right .answer-scroll-hint {
   display: flex;
   align-items: center;
@@ -2812,46 +2812,48 @@ body {
   transform: none;
 }
 
-/* 下向き矢印 */
+/* 矢印 */
 .answer-scroll-hint__arrow {
-  position: relative;
-  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px !important;
-  height: 28px !important;
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  animation: answerScrollArrow 1.8s ease-in-out infinite !important;
+  width: 48px;
+  height: 30px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  animation: lumiAScrollFloat 2.8s ease-in-out infinite;
 }
 
-/* SVG：アンティーク絵本の挿絵のような線 */
+/* 繊細なブルーとゴールドのライン */
 .answer-scroll-hint__arrow svg {
   display: block;
-  width: 40px !important;
-  height: 28px !important;
+  width: 42px;
+  height: 26px;
   fill: none;
-  stroke: #8b6338 !important;
-  stroke-width: 2.2 !important;
+  stroke: #9b835d;
+  stroke-width: 1.15;
   stroke-linecap: round;
   stroke-linejoin: round;
+  opacity: 0.82;
   filter: none;
 }
 
-/* やさしく下へ動いて戻る */
-@keyframes answerScrollArrow {
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.7;
+/* 静かに浮遊する動き */
+@keyframes lumiAScrollFloat {
+  0% {
+    transform: translateY(-1px);
+    opacity: 0.65;
   }
 
   50% {
-    transform: translateY(5px);
+    transform: translateY(4px);
     opacity: 1;
+  }
+
+  100% {
+    transform: translateY(-1px);
+    opacity: 0.65;
   }
 }
 
@@ -2862,14 +2864,14 @@ body {
   }
 
   .answer-scroll-hint__arrow {
-    width: 36px !important;
-    height: 26px !important;
+    width: 42px;
+    height: 28px;
   }
 
   .answer-scroll-hint__arrow svg {
-    width: 36px !important;
-    height: 26px !important;
-    stroke-width: 2 !important;
+    width: 38px;
+    height: 24px;
+    stroke-width: 1.1;
   }
 }
 
@@ -2881,6 +2883,6 @@ body {
 /* 動きを抑える設定 */
 @media (prefers-reduced-motion: reduce) {
   .answer-scroll-hint__arrow {
-    animation: none !important;
+    animation: none;
   }
 }
