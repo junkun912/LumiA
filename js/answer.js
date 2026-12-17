@@ -263,6 +263,7 @@ function displayQuestion(question) {
     element.classList.add("answer-question--medium");
   }
 }
+
 // ==================================================
 // 8. 質問が存在しない場合
 // ==================================================
@@ -771,7 +772,7 @@ function clearPreviousAnswer() {
 
   // スクロール案内を非表示
   if (elements.scrollHint) {
-    elements.scrollHint.classList.add("is-hidden");
+    elements.scrollHint.hidden = true;
   }
 
   // 既存のインラインエラーも削除
@@ -815,7 +816,13 @@ function updateAnswerScrollHint() {
     return;
   }
 
-  // 本文がスクロール可能か確認
+  // 成功した回答以外（初期表示・確認中・未回答・エラー）では表示しない。
+  if (document.body.dataset.answerState !== ANSWER_STATE.SUCCESS) {
+    scrollHint.hidden = true;
+    return;
+  }
+
+  // 本文が実際にスクロール可能か確認
   const canScroll = answerBody.scrollHeight > answerBody.clientHeight + 5;
 
   // 最下部まで読んだか確認
@@ -823,37 +830,49 @@ function updateAnswerScrollHint() {
     answerBody.scrollTop + answerBody.clientHeight >=
     answerBody.scrollHeight - 5;
 
-  // スクロール不要、または最後まで読んだ場合は非表示
-  scrollHint.classList.toggle("is-hidden", !canScroll || isAtBottom);
+  // スクロール不要、または最後まで読んだ場合は空白ごと非表示
+  scrollHint.hidden = !canScroll || isAtBottom;
 }
 
 // スクロール案内のイベント設定
 function setupAnswerScrollHint() {
   const answerBody = elements.answerBody;
+  const scrollHint = elements.scrollHint;
 
-  if (!answerBody || !elements.scrollHint) {
+  if (!answerBody || !scrollHint) {
     return;
   }
 
   // 本文をスクロールしたときに再判定
-  answerBody.addEventListener("scroll", updateAnswerScrollHint);
+  answerBody.addEventListener("scroll", updateAnswerScrollHint, {
+    passive: true,
+  });
 
   // 画面サイズ変更時にも再判定
   window.addEventListener("resize", updateAnswerScrollHint);
 
   // 回答内容や本文サイズの変化を監視
-  const observer = new MutationObserver(() => {
+  const mutationObserver = new MutationObserver(() => {
     requestAnimationFrame(updateAnswerScrollHint);
   });
 
-  observer.observe(answerBody, {
+  mutationObserver.observe(answerBody, {
     childList: true,
     subtree: true,
     characterData: true,
   });
 
+  // フォント読み込みや画面幅変更による本文サイズの変化も監視
+  if ("ResizeObserver" in window) {
+    const resizeObserver = new ResizeObserver(() => {
+      requestAnimationFrame(updateAnswerScrollHint);
+    });
+
+    resizeObserver.observe(answerBody);
+  }
+
   // 初期状態は非表示
-  elements.scrollHint.classList.add("is-hidden");
+  scrollHint.hidden = true;
 }
 
 // ==================================================

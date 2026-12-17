@@ -2335,57 +2335,34 @@ body {
 
 .answer-scroll-hint {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
   width: 100%;
   margin: 8px auto 0;
   color: #a77a3f;
-  opacity: 0.85;
-  transition: opacity 0.3s ease;
 }
 
-/* 上品なゴールドの飾り線 */
-.answer-scroll-hint__line {
-  width: 70px;
-  height: 1px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    rgba(166, 126, 65, 0.65),
-    transparent
-  );
-}
-
-/* 「続きを読む」の文字 */
-.answer-scroll-hint__text {
-  font-family: inherit;
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: #8d704b;
-}
-
-/* 下向き矢印 */
+/* 下向きの二重矢印 */
 .answer-scroll-hint__arrow {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 28px;
+  height: 28px;
   animation: answerScrollFloat 1.8s ease-in-out infinite;
 }
 
 .answer-scroll-hint__arrow svg {
-  width: 18px;
-  height: 18px;
+  display: block;
+  width: 23px;
+  height: 23px;
   fill: none;
   stroke: #a77a3f;
-  stroke-width: 1.3;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-/* 矢印がゆっくり動くアニメーション */
 @keyframes answerScrollFloat {
   0%,
   100% {
@@ -2397,25 +2374,22 @@ body {
   }
 }
 
-/* 非表示状態 */
-.answer-scroll-hint.is-hidden {
-  opacity: 0;
-  pointer-events: none;
+/* hidden時はレイアウト上の空白も残さない */
+.answer-scroll-hint[hidden] {
+  display: none !important;
 }
 
-/* スマートフォン */
 @media (max-width: 700px) {
   .answer-scroll-hint {
     margin-top: 6px;
-    gap: 4px;
   }
 
-  .answer-scroll-hint__text {
-    font-size: 9px;
+  .answer-scroll-hint__arrow {
+    width: 25px;
+    height: 25px;
   }
 }
 
-/* 動きを抑える設定をしている端末への配慮 */
 @media (prefers-reduced-motion: reduce) {
   .answer-scroll-hint__arrow {
     animation: none;
