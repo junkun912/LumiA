@@ -2747,3 +2747,34 @@ body {
     transform: none !important;
   }
 }
+
+/* ==================================================
+   29. PC／タブレット：回答本文の表示幅・文字サイズ調整
+   ================================================== */
+@media (min-width: 701px) {
+  .answer-book__page--right .answer-body {
+    /* スクロールバーを右へ寄せつつ、本文の横幅も少し拡張 */
+    width: calc(100% - 48px) !important;
+    max-width: calc(100% - 48px) !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+
+    /* 文字を少し小さくして、一画面に入る情報量を増やす */
+    font-size: 16px !important;
+    line-height: 1.75 !important;
+    letter-spacing: 0.02em !important;
+
+    /* 縦方向の表示領域も拡大 */
+    max-height: clamp(240px, 48vh, 360px) !important;
+  }
+}
+
+/* タブレットは画面高に合わせて高さを抑え、はみ出しを防止 */
+@media (min-width: 701px) and (max-width: 1000px) {
+  .answer-book__page--right .answer-body {
+    font-size: 15px !important;
+    max-height: clamp(190px, 34vh, 260px) !important;
+  }
+}
+
+/* スマートフォンの文字サイズ・幅・スクロール設定は変更しない */
