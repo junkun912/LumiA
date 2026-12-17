@@ -2705,3 +2705,45 @@ body {
     transform: none !important;
   }
 }
+
+/* ==================================================
+   28. PC／タブレット：回答本文の幅を広げ、スクロール位置を右へ
+   ================================================== */
+@media (min-width: 701px) {
+  /* コーギくん側の余白を必要最小限にし、回答本文を広く使う */
+  .answer-book__page--right .answer-body {
+    box-sizing: border-box;
+    width: calc(100% - 72px) !important;
+    max-width: calc(100% - 72px) !important;
+    margin-right: 0;
+    padding-right: 12px;
+  }
+
+  /* スクロール案内も本文幅に合わせて少し右へ */
+  .answer-book__page--right .answer-scroll-hint {
+    width: calc(100% - 72px) !important;
+    max-width: calc(100% - 72px) !important;
+    margin-left: 22px !important;
+    transform: translate(0, 18px) !important;
+  }
+
+  .answer-book__page--right .answer-scroll-hint__arrow,
+  .answer-book__page--right .answer-scroll-hint__arrow svg {
+    transform: none !important;
+  }
+}
+
+/* スマートフォン版は従来の全幅表示を維持 */
+@media (max-width: 700px) {
+  .answer-book__page--right .answer-body {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .answer-book__page--right .answer-scroll-hint {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: auto !important;
+    transform: none !important;
+  }
+}
