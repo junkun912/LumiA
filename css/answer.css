@@ -208,7 +208,7 @@ body {
 /* あなたの質問 */
 
 .answer-book__page--left .answer-book__eyebrow {
-  margin: 0 0 30px;
+  margin: 0 0 14px;
   color: #174875;
   font-size: 22px;
   font-weight: 500;
@@ -233,7 +233,7 @@ body {
   flex: 0 1 auto;
   min-width: 0;
   min-height: 0;
-  max-height: clamp(180px, 40vh, 330px);
+  max-height: calc(1.55em * 5);
 
   font-size: 16px;
   line-height: 1.55;
@@ -502,7 +502,7 @@ body {
 /* LumiAからの答え：見出し */
 
 .answer-book__page--right .answer-book__eyebrow {
-  margin: 0 0 52px;
+  margin: 0 0 24px;
   color: #174875;
   font-size: 22px;
   font-weight: 500;
@@ -1202,10 +1202,10 @@ body {
     line-height: 1.65;
   }
 
-  /* スマートフォン：質問のスクロール高さ */
+  /* スマートフォン：質問文は5行まで表示し、超過分はスクロール */
 
   .answer-book__page--left .answer-question {
-    max-height: 35vh;
+    max-height: calc(1.65em * 5);
     padding-right: 8px;
   }
 
@@ -2116,7 +2116,7 @@ body {
   /* 質問文 */
 
   .answer-book__page--left .answer-question {
-    max-height: clamp(150px, 35vh, 260px);
+    max-height: calc(1.55em * 5);
     padding-right: 9px;
   }
 
@@ -2159,10 +2159,10 @@ body {
    -------------------------------------------------- */
 
 @media (max-width: 700px) {
-  /* 質問文：短文は自然な高さ、長文は内部スクロール */
+  /* 質問文：5行まで表示、6行目以降は内部スクロール */
 
   .answer-book__page--left .answer-question {
-    max-height: clamp(140px, 35vh, 240px);
+    max-height: calc(1.65em * 5);
     padding-right: 8px;
   }
 
