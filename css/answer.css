@@ -1962,7 +1962,6 @@ body {
 }
 
 /* 回答本文：短文は自然な高さ、長文は内部スクロール */
-
 .answer-book__page--right .answer-body {
   flex: 0 1 auto;
 
@@ -1971,20 +1970,29 @@ body {
   min-width: 0;
   min-height: 0;
 
-  max-height: clamp(160px, 34vh, 260px);
+  /* スクロール前の表示領域を拡大 */
+  max-height: clamp(200px, 40vh, 320px);
 
+  /* 長文は回答エリア内でスクロール */
   overflow-x: hidden;
   overflow-y: auto;
 
   padding: 0 12px 14px 0;
 
+  /* 文字の折り返し */
   overflow-wrap: anywhere;
   word-break: normal;
 
   overscroll-behavior: contain;
 
+  /* 金色系のスクロールバー */
   scrollbar-width: thin;
   scrollbar-color: rgba(166, 126, 65, 0.45) transparent;
+
+  /* 回答本文の文字調整 */
+  font-size: 18px;
+  line-height: 1.8;
+  letter-spacing: 0.025em;
 }
 
 /* 回答本文のスクロールバー */
