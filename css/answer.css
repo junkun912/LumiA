@@ -2395,3 +2395,206 @@ body {
     animation: none;
   }
 }
+
+/* ==================================================
+   25. 回答スクロール時のページレイアウト固定
+   ==================================================
+
+/*
+ * 回答本文のスクロールやスクロール案内の表示切替で、
+ * 見開き全体・左ページ下部・注意書きが移動しないようにする。
+ * 既存のデザインを維持しながら、PC／タブレットの見開き高さを固定する。
+ */
+
+@media (min-width: 701px) {
+  .answer-book__spread {
+    height: 560px;
+    min-height: 560px;
+    align-items: stretch;
+  }
+
+  .answer-book__page {
+    height: 560px;
+    min-height: 560px;
+    min-width: 0;
+  }
+
+  .answer-book__page--left {
+    display: flex;
+    flex-direction: column;
+    height: 560px;
+    min-height: 560px;
+  }
+
+  .answer-book__page--left .answer-book__page-content {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .answer-book__left-footer {
+    flex: 0 0 auto;
+    margin-top: auto;
+  }
+
+  /* 左ページ下部の操作エリアは固定位置に置く */
+  .answer-book__page--left .answer-question-area {
+    top: -65px;
+  }
+
+  /* 右ページは固定高の中で回答欄だけをスクロールさせる */
+  .answer-book__page--right {
+    display: block;
+    overflow: visible;
+  }
+
+  .answer-book__page--right .answer-book__page-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    align-content: start;
+    align-items: stretch;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .answer-book__page--right .answer-book__eyebrow {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .answer-book__page--right .answer-body {
+    grid-column: 1;
+    grid-row: 2;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    max-height: clamp(150px, 40vh, 320px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* 矢印は回答本文と同じグリッド領域に重ね、表示切替で高さを変えない */
+  .answer-scroll-hint {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: end;
+    justify-self: center;
+    position: relative;
+    z-index: 4;
+    width: 100%;
+    height: 28px;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .answer-scroll-hint[hidden] {
+    display: none !important;
+  }
+
+  /* 注意書きは独立した最終行。transformによる視覚移動を解除する */
+  .answer-book__page--right .answer-disclaimer {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: center;
+    align-self: start;
+    position: relative;
+    top: 100px;
+    transform: none;
+    margin: 14px auto 0;
+  }
+
+  /* コーギくんはページ基準の絶対配置を維持 */
+  .answer-book__page--right .answer-book__mascot {
+    position: absolute;
+  }
+}
+
+/* タブレット：固定レイアウト内で回答欄の高さを調整 */
+@media (min-width: 701px) and (max-width: 1000px) {
+  .answer-book__spread,
+  .answer-book__page,
+  .answer-book__page--left {
+    height: 560px;
+    min-height: 560px;
+  }
+
+  .answer-book__page--right .answer-body {
+    max-height: clamp(140px, 30vh, 210px);
+  }
+}
+
+/* スマートフォン：従来どおり縦方向にページ全体を表示 */
+@media (max-width: 700px) {
+  .answer-book__spread {
+    height: auto;
+    min-height: 0;
+  }
+
+  .answer-book__page,
+  .answer-book__page--left {
+    height: auto;
+    min-height: 0;
+  }
+
+  .answer-book__page--left .answer-question-area {
+    top: 0;
+  }
+
+  .answer-book__page--right .answer-book__page-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    height: auto;
+    min-height: 0;
+    transform: none;
+  }
+
+  .answer-book__page--right .answer-book__eyebrow {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .answer-book__page--right .answer-body {
+    grid-column: 1;
+    grid-row: 2;
+    max-height: clamp(150px, 42vh, 280px);
+  }
+
+  .answer-scroll-hint {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: end;
+    justify-self: center;
+    position: relative;
+    z-index: 4;
+    height: 25px;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .answer-book__page--right .answer-disclaimer {
+    grid-column: 1;
+    grid-row: 3;
+    position: relative;
+    top: 0;
+    transform: none;
+    width: 85%;
+    max-width: 390px;
+    margin: 10px auto 0;
+  }
+
+  .answer-book__page--right .answer-body:has(.lumia-inline-error--storybook),
+  .answer-book__page--right .answer-body:has(.lumia-unanswered) {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+/* hidden属性が他のdisplay指定に上書きされないようにする */
+.answer-scroll-hint[hidden] {
+  display: none !important;
+}
