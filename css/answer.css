@@ -2778,3 +2778,19 @@ body {
 }
 
 /* スマートフォンの文字サイズ・幅・スクロール設定は変更しない */
+
+/* ==================================================
+   30. 最終微調整：スクロール矢印を下へ・注意書きを上へ
+   PC版のみ。本文幅・スクロール領域・スマホ版は変更しない。
+   ================================================== */
+@media (min-width: 1001px) {
+  /* 下向き矢印を現在位置から8px下げる */
+  .answer-book__page--right .answer-scroll-hint {
+    transform: translate(28px, 26px) !important;
+  }
+
+  /* 注意書きを現在位置から15px上げる（top: 60px → 45px） */
+  .answer-book__page--right .answer-disclaimer {
+    top: 45px !important;
+  }
+}
