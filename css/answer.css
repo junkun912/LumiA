@@ -2288,3 +2288,27 @@ body {
   line-height: 1.6;
   letter-spacing: 0.02em;
 }
+
+/* 注意書きカード：右ページ左下にコンパクト配置 */
+.answer-disclaimer {
+  position: absolute;
+  left: 35px;
+  bottom: 25px;
+  width: 75%;
+  max-width: 390px;
+  margin-top: 0;
+  padding: 8px 10px;
+  gap: 7px;
+  z-index: 5;
+}
+
+/* 注意書きタイトル */
+.answer-disclaimer__title {
+  font-size: 12px;
+}
+
+/* 注意書き本文 */
+.answer-disclaimer__text {
+  font-size: 11px;
+  line-height: 1.7;
+}
