@@ -242,9 +242,22 @@ function preserveQuestion(question) {
 // ==================================================
 
 function displayQuestion(question) {
-  elements.question.textContent = question;
-}
+  const element = elements.question;
 
+  element.textContent = question;
+
+  // 以前の文字サイズクラスをリセット
+  element.classList.remove("answer-question--short", "answer-question--medium");
+
+  // 質問の文字数でサイズを切り替える
+  const length = [...question].length;
+
+  if (length <= 30) {
+    element.classList.add("answer-question--short");
+  } else if (length <= 60) {
+    element.classList.add("answer-question--medium");
+  }
+}
 // ==================================================
 // 8. 質問が存在しない場合
 // ==================================================
