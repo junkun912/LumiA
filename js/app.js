@@ -2,7 +2,7 @@
 ==================================================
 LumiA
 ファイル名：app.js
-バージョン：3.2
+バージョン：3.3
 
 【ファイル概要】
 LumiA Webアプリ全体の起動、画面管理、認証状態管理を行う。
@@ -25,6 +25,7 @@ LumiA Webアプリ全体の起動、画面管理、認証状態管理を行う�
 ・画面デザインと各画面のHTML構造は維持する。
 ・学校共通認証後にGET /users/meを実行する。
 ・利用者情報の取得に成功してからホーム画面へ進む。
+・各ページに#appがない場合はbodyの内容を表示する。
 
 ==================================================
 */
@@ -153,7 +154,7 @@ function renderSchoolProfile() {
 }
 
 // ==================================================
-// 4. アプリ表示領域の確認
+// 5. アプリ表示領域の確認
 // ==================================================
 
 if (!APP_ROOT) {
@@ -161,7 +162,7 @@ if (!APP_ROOT) {
 }
 
 // ==================================================
-// 5. URL・画面名の共通処理
+// 6. URL・画面名の共通処理
 // ==================================================
 
 function createPageUrl(pageName) {
@@ -213,8 +214,19 @@ function getPageNameFromLink(link) {
   return Object.hasOwn(PAGE_TITLES, pageName) ? pageName : null;
 }
 
+/**
+ * ページ名から読み込み対象HTMLのURLを取得する。
+ *
+ * @param {string} pageName ページ名
+ * @returns {string}
+ */
+function createPageFileUrl(pageName) {
+  return new URL(`${PAGE_DIRECTORY}${pageName}.html`, window.location.origin)
+    .href;
+}
+
 // ==================================================
-// 6. ページCSS読み込み
+// 7. ページCSS読み込み
 // ==================================================
 
 /**
@@ -249,9 +261,10 @@ function removePreviousPageStyles(activePageStyles, activeInlineStyles) {
  *
  * @param {Document} pageDocument 読み込んだHTML
  * @param {number} sequence 画面遷移番号
+ * @param {string} pageUrl 読み込んだHTMLのURL
  * @returns {Promise<{activePageStyles: Set<HTMLLinkElement>, activeInlineStyles: Set<HTMLStyleElement>} | null>}
  */
-async function loadPageStyles(pageDocument, sequence) {
+async function loadPageStyles(pageDocument, sequence, pageUrl) {
   const activePageStyles = new Set();
   const activeInlineStyles = new Set();
   const pendingLinks = new Set();
@@ -279,7 +292,9 @@ async function loadPageStyles(pageDocument, sequence) {
         continue;
       }
 
-      const absoluteUrl = new URL(href, document.baseURI).href;
+      // 読み込み元HTMLのURLを基準にCSSのURLを解決する。
+      const absoluteUrl = new URL(href, pageUrl).href;
+
       const isCommonStyle = new URL(absoluteUrl).pathname.endsWith(
         "/common.css",
       );
@@ -375,7 +390,7 @@ async function loadPageStyles(pageDocument, sequence) {
 }
 
 // ==================================================
-// 7. ページ情報の反映
+// 8. ページ情報の反映
 // ==================================================
 
 /**
@@ -402,7 +417,7 @@ function updatePageInformation(pageDocument) {
 }
 
 // ==================================================
-// 8. ページ初期化
+// 9. ページ初期化
 // ==================================================
 
 /**
@@ -410,8 +425,9 @@ function updatePageInformation(pageDocument) {
  *
  * @param {Document} pageDocument 読み込んだHTML
  * @param {number} sequence 画面遷移番号
+ * @param {string} pageUrl 読み込んだHTMLのURL
  */
-async function initializePageScripts(pageDocument, sequence) {
+async function initializePageScripts(pageDocument, sequence, pageUrl) {
   const scripts = [...pageDocument.querySelectorAll("script")];
 
   for (const sourceScript of scripts) {
@@ -421,17 +437,23 @@ async function initializePageScripts(pageDocument, sequence) {
 
     const script = document.createElement("script");
 
+    // 元のscript属性を引き継ぐ。
     [...sourceScript.attributes].forEach((attribute) => {
       script.setAttribute(attribute.name, attribute.value);
     });
 
-    if (sourceScript.src) {
-      script.src = new URL(sourceScript.src, document.baseURI).href;
+    const source = sourceScript.getAttribute("src");
+
+    if (source) {
+      // 読み込み元HTMLのURLを基準にscriptのURLを解決する。
+      script.src = new URL(source, pageUrl).href;
 
       await new Promise((resolve, reject) => {
         script.onload = resolve;
-        script.onerror = () =>
+
+        script.onerror = () => {
           reject(new Error("ページスクリプトの読み込みに失敗しました。"));
+        };
 
         document.body.appendChild(script);
       });
@@ -443,7 +465,7 @@ async function initializePageScripts(pageDocument, sequence) {
 }
 
 // ==================================================
-// 9. ページ読み込み
+// 10. ページ読み込み
 // ==================================================
 
 /**
@@ -456,7 +478,9 @@ async function loadPage(pageName) {
   const sequence = ++pageLoadSequence;
 
   try {
-    const response = await fetch(`${PAGE_DIRECTORY}${pageName}.html`, {
+    const pageUrl = createPageFileUrl(pageName);
+
+    const response = await fetch(pageUrl, {
       cache: "no-cache",
     });
 
@@ -473,7 +497,8 @@ async function loadPage(pageName) {
     const parser = new DOMParser();
     const pageDocument = parser.parseFromString(html, "text/html");
 
-    const pageStyles = await loadPageStyles(pageDocument, sequence);
+    // 遷移先ページのCSSを先に読み込む。
+    const pageStyles = await loadPageStyles(pageDocument, sequence, pageUrl);
 
     if (!pageStyles || sequence !== pageLoadSequence) {
       return false;
@@ -481,12 +506,26 @@ async function loadPage(pageName) {
 
     updatePageInformation(pageDocument);
 
-    const pageContent = pageDocument.querySelector("#app");
+    /*
+     * ページHTMLの表示領域を取得する。
+     *
+     * #appがあるページ：
+     *   #appの中身を表示する。
+     *
+     * #appがないページ：
+     *   bodyの中身を表示する。
+     *
+     * login.html、home.html、answer.htmlなどは
+     * body直下にmain要素を配置しているため、
+     * bodyを表示対象として扱う。
+     */
+    const pageContent = pageDocument.querySelector("#app") || pageDocument.body;
 
     if (!pageContent) {
-      throw new Error("読み込み先ページに#appがありません。");
+      throw new Error("読み込み先ページの表示内容を取得できません。");
     }
 
+    // 既存のアプリ表示領域へページ内容を反映する。
     APP_ROOT.innerHTML = pageContent.innerHTML;
 
     // 共通UIを初期化
@@ -498,7 +537,7 @@ async function loadPage(pageName) {
     renderSchoolProfile();
 
     // ページ専用スクリプトを実行
-    await initializePageScripts(pageDocument, sequence);
+    await initializePageScripts(pageDocument, sequence, pageUrl);
 
     if (sequence !== pageLoadSequence) {
       return false;
@@ -529,7 +568,7 @@ async function loadPage(pageName) {
 }
 
 // ==================================================
-// 10. 画面遷移
+// 11. 画面遷移
 // ==================================================
 
 /**
@@ -577,7 +616,7 @@ async function navigateTo(
 }
 
 // ==================================================
-// 11. ログイン・ホーム画面
+// 12. ログイン・ホーム画面
 // ==================================================
 
 /**
@@ -618,7 +657,7 @@ async function showHome({ authMode } = {}) {
 }
 
 // ==================================================
-// 12. ログアウト処理
+// 13. ログアウト処理
 // ==================================================
 
 /**
@@ -778,7 +817,7 @@ async function handleLogout(button) {
 }
 
 // ==================================================
-// 13. 共通クリック処理
+// 14. 共通クリック処理
 // ==================================================
 
 document.addEventListener("click", (event) => {
@@ -827,7 +866,7 @@ document.addEventListener("click", (event) => {
 });
 
 // ==================================================
-// 14. ブラウザーの戻る／進む操作
+// 15. ブラウザーの戻る／進む操作
 // ==================================================
 
 window.addEventListener("popstate", () => {
@@ -849,7 +888,7 @@ window.addEventListener("popstate", () => {
 });
 
 // ==================================================
-// 15. 認証期限切れ
+// 16. 認証期限切れ
 // ==================================================
 
 window.addEventListener("school-auth-expired", () => {
@@ -864,7 +903,7 @@ window.addEventListener("school-auth-expired", () => {
 });
 
 // ==================================================
-// 16. 外部画面との連携
+// 17. 外部画面との連携
 // ==================================================
 
 window.LumiaApp = {
@@ -882,7 +921,7 @@ window.LumiaApp = {
 };
 
 // ==================================================
-// 17. 認証コールバック処理
+// 18. 認証コールバック処理
 // ==================================================
 
 async function handleAuthCallback() {
@@ -966,7 +1005,7 @@ async function handleAuthCallback() {
 }
 
 // ==================================================
-// 18. アプリ起動処理
+// 19. アプリ起動処理
 // ==================================================
 
 async function startApp() {
@@ -993,7 +1032,7 @@ async function startApp() {
 }
 
 // ==================================================
-// 19. アプリ起動
+// 20. アプリ起動
 // ==================================================
 
 startApp().catch((error) => {
