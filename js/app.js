@@ -2,7 +2,7 @@
 ==================================================
 LumiA
 ファイル名：app.js
-バージョン：3.1
+バージョン：3.2
 
 【ファイル概要】
 LumiA Webアプリ全体の起動、画面管理、認証状態管理を行う。
@@ -70,6 +70,87 @@ let currentPage = null;
 let currentAuthMode = "none";
 let pageLoadSequence = 0;
 let logoutInProgress = false;
+let currentSchoolProfile = null;
+
+// ==================================================
+// 4. 学校認証プロフィール管理
+// ==================================================
+
+/** UserInfoのrolesから表示用ロール名を取得する。 */
+function getDisplayRole(roles) {
+  if (!Array.isArray(roles)) return "";
+
+  const normalizedRoles = roles
+    .filter((role) => typeof role === "string")
+    .map((role) => role.trim())
+    .filter(Boolean);
+
+  if (normalizedRoles.includes("Students")) return "学生";
+
+  const instructorRole = normalizedRoles.find((role) => {
+    const normalized = role.toLowerCase();
+
+    return (
+      role === "指導員" ||
+      normalized === "instructor" ||
+      normalized === "instructors" ||
+      normalized === "teacher" ||
+      normalized === "teachers"
+    );
+  });
+
+  if (instructorRole) return "指導員";
+
+  // 学生・指導員以外のロールは表示しない。
+  return "";
+}
+
+/** プロフィールはJavaScriptメモリ内だけに保持する。 */
+function setSchoolProfile(user) {
+  const name = typeof user?.name === "string" ? user.name.trim() : "";
+  const role = getDisplayRole(user?.roles);
+
+  currentSchoolProfile = name && role ? Object.freeze({ name, role }) : null;
+}
+
+function clearSchoolProfile() {
+  currentSchoolProfile = null;
+}
+
+/** 学校認証ユーザーのプロフィールを共通CSSの表示要素に反映する。 */
+function renderSchoolProfile() {
+  const profileId = "lumia-school-profile";
+  let profileElement = document.getElementById(profileId);
+
+  if (currentAuthMode !== "school" || !currentSchoolProfile) {
+    profileElement?.remove();
+    return;
+  }
+
+  if (!profileElement) {
+    profileElement = document.createElement("div");
+    profileElement.id = profileId;
+    profileElement.className = "lumia-school-profile";
+    profileElement.setAttribute("aria-label", "ログイン中のユーザー");
+
+    const nameElement = document.createElement("span");
+    nameElement.className = "lumia-school-profile__name";
+    nameElement.dataset.profileName = "true";
+
+    const roleElement = document.createElement("span");
+    roleElement.className = "lumia-school-profile__role";
+    roleElement.dataset.profileRole = "true";
+
+    profileElement.append(nameElement, roleElement);
+    document.body.appendChild(profileElement);
+  }
+
+  profileElement.querySelector("[data-profile-name]").textContent =
+    currentSchoolProfile.name;
+
+  profileElement.querySelector("[data-profile-role]").textContent =
+    currentSchoolProfile.role;
+}
 
 // ==================================================
 // 4. アプリ表示領域の確認
@@ -318,152 +399,60 @@ function updatePageInformation(pageDocument) {
 
     currentDescription.content = description.content;
   }
-
-  const themeColor = pageDocument.querySelector('meta[name="theme-color"]');
-
-  if (themeColor) {
-    let currentThemeColor = document.querySelector('meta[name="theme-color"]');
-
-    if (!currentThemeColor) {
-      currentThemeColor = document.createElement("meta");
-      currentThemeColor.name = "theme-color";
-      document.head.appendChild(currentThemeColor);
-    }
-
-    currentThemeColor.content = themeColor.content;
-  }
-
-  const favicon = pageDocument.querySelector('link[rel="icon"]');
-
-  if (favicon) {
-    let currentFavicon = document.querySelector('link[rel="icon"]');
-
-    if (!currentFavicon) {
-      currentFavicon = document.createElement("link");
-      currentFavicon.rel = "icon";
-      document.head.appendChild(currentFavicon);
-    }
-
-    currentFavicon.href = new URL(
-      favicon.getAttribute("href"),
-      document.baseURI,
-    ).href;
-  }
 }
 
 // ==================================================
-// 8. 現在の画面の後片付け
-// ==================================================
-
-async function cleanupCurrentPage() {
-  if (currentPage === "about") {
-    const module = await import("./about.js");
-    module.cleanupAboutPage();
-  }
-
-  if (currentPage === "howto") {
-    const module = await import("./howto.js");
-    module.cleanupHowtoPage();
-  }
-}
-
-// ==================================================
-// 9. 画面ごとのJavaScript初期化
-// ==================================================
-
-async function initializePageModule(pageName, sequence) {
-  if (pageName === "login") {
-    const module = await import("./login.js");
-
-    if (sequence !== pageLoadSequence) {
-      return;
-    }
-
-    module.initializeLoginPage();
-    return;
-  }
-
-  if (pageName === "home") {
-    const module = await import("./home.js");
-
-    if (sequence !== pageLoadSequence) {
-      return;
-    }
-
-    module.initializeHomePage();
-    return;
-  }
-
-  if (pageName === "answer") {
-    const module = await import("./answer.js");
-
-    if (sequence !== pageLoadSequence) {
-      return;
-    }
-
-    module.initializeAnswerPage();
-    return;
-  }
-
-  if (pageName === "history") {
-    const module = await import("./history.js");
-
-    if (sequence !== pageLoadSequence) {
-      return;
-    }
-
-    module.initializeHistory();
-    return;
-  }
-
-  if (pageName === "about") {
-    const module = await import("./about.js");
-
-    if (sequence !== pageLoadSequence) {
-      return;
-    }
-
-    module.initializeAboutPage();
-    return;
-  }
-
-  if (pageName === "faq") {
-    const module = await import("./faq.js");
-
-    if (sequence !== pageLoadSequence) {
-      return;
-    }
-
-    module.initializeFaqPage();
-    return;
-  }
-
-  if (pageName === "howto") {
-    const module = await import("./howto.js");
-
-    if (sequence !== pageLoadSequence) {
-      return;
-    }
-
-    module.initializeHowtoPage();
-  }
-}
-
-// ==================================================
-// 10. ページ読み込みと表示
+// 8. ページ初期化
 // ==================================================
 
 /**
- * 指定されたページを読み込んで表示する。
+ * ページHTML内のscriptを実行する。
+ *
+ * @param {Document} pageDocument 読み込んだHTML
+ * @param {number} sequence 画面遷移番号
+ */
+async function initializePageScripts(pageDocument, sequence) {
+  const scripts = [...pageDocument.querySelectorAll("script")];
+
+  for (const sourceScript of scripts) {
+    if (sequence !== pageLoadSequence) {
+      return;
+    }
+
+    const script = document.createElement("script");
+
+    [...sourceScript.attributes].forEach((attribute) => {
+      script.setAttribute(attribute.name, attribute.value);
+    });
+
+    if (sourceScript.src) {
+      script.src = new URL(sourceScript.src, document.baseURI).href;
+
+      await new Promise((resolve, reject) => {
+        script.onload = resolve;
+        script.onerror = () =>
+          reject(new Error("ページスクリプトの読み込みに失敗しました。"));
+
+        document.body.appendChild(script);
+      });
+    } else {
+      script.textContent = sourceScript.textContent;
+      document.body.appendChild(script);
+    }
+  }
+}
+
+// ==================================================
+// 9. ページ読み込み
+// ==================================================
+
+/**
+ * 指定されたページを読み込み、アプリ内に表示する。
  *
  * @param {string} pageName ページ名
  * @returns {Promise<boolean>}
  */
 async function loadPage(pageName) {
-  if (!Object.hasOwn(PAGE_TITLES, pageName)) {
-    throw new Error("LumiA: 指定されたページは存在しません。");
-  }
-
   const sequence = ++pageLoadSequence;
 
   try {
@@ -472,103 +461,99 @@ async function loadPage(pageName) {
     });
 
     if (!response.ok) {
-      throw new Error(`ページの読み込みに失敗しました: ${response.status}`);
+      throw new Error(`ページ読み込みに失敗しました。HTTP ${response.status}`);
     }
 
     const html = await response.text();
-    const parser = new DOMParser();
-    const pageDocument = parser.parseFromString(html, "text/html");
 
-    const loadedStyles = await loadPageStyles(pageDocument, sequence);
-
-    if (!loadedStyles || sequence !== pageLoadSequence) {
+    if (sequence !== pageLoadSequence) {
       return false;
     }
 
-    await cleanupCurrentPage();
+    const parser = new DOMParser();
+    const pageDocument = parser.parseFromString(html, "text/html");
 
-    if (sequence !== pageLoadSequence) {
+    const pageStyles = await loadPageStyles(pageDocument, sequence);
+
+    if (!pageStyles || sequence !== pageLoadSequence) {
       return false;
     }
 
     updatePageInformation(pageDocument);
 
-    // 遷移先のHTMLに切り替える。
-    APP_ROOT.innerHTML = pageDocument.body.innerHTML;
-    document.body.className = pageDocument.body.className;
-    currentPage = pageName;
+    const pageContent = pageDocument.querySelector("#app");
 
-    // 遷移先HTMLへの切り替えが完了してから、
-    // 前の画面のCSSを削除する。
-    removePreviousPageStyles(
-      loadedStyles.activePageStyles,
-      loadedStyles.activeInlineStyles,
-    );
+    if (!pageContent) {
+      throw new Error("読み込み先ページに#appがありません。");
+    }
 
+    APP_ROOT.innerHTML = pageContent.innerHTML;
+
+    // 共通UIを初期化
     if (typeof window.LumiaInitializeCommonUI === "function") {
       window.LumiaInitializeCommonUI();
     }
 
-    await initializePageModule(pageName, sequence);
+    // 学校認証プロフィールを再描画
+    renderSchoolProfile();
+
+    // ページ専用スクリプトを実行
+    await initializePageScripts(pageDocument, sequence);
 
     if (sequence !== pageLoadSequence) {
       return false;
     }
 
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: "auto",
-    });
+    // ページ初期化でプロフィール要素が変更された場合も再描画する。
+    renderSchoolProfile();
+
+    // 前の画面のCSSを削除
+    removePreviousPageStyles(
+      pageStyles.activePageStyles,
+      pageStyles.activeInlineStyles,
+    );
+
+    currentPage = pageName;
 
     return true;
   } catch (error) {
-    if (sequence !== pageLoadSequence) {
-      return false;
+    console.error(`LumiA: ${pageName}ページの読み込みに失敗しました。`, error);
+
+    if (sequence === pageLoadSequence) {
+      APP_ROOT.textContent =
+        "ページの読み込みに失敗しました。ページを再読み込みしてください。";
     }
 
-    console.error("LumiA: ページ表示エラー", error);
-
-    APP_ROOT.textContent = "画面の読み込みに失敗しました。";
-
-    throw error;
+    return false;
   }
 }
 
 // ==================================================
-// 11. 画面遷移
+// 10. 画面遷移
 // ==================================================
 
 /**
- * 画面を切り替える。
+ * 指定ページへ遷移する。
  *
- * @param {string} pageName
- * @param {{replace?: boolean, updateHistory?: boolean}} options
+ * @param {string} pageName ページ名
+ * @param {{updateHistory?: boolean, replace?: boolean}} options
  * @returns {Promise<boolean>}
  */
 async function navigateTo(
   pageName,
-  { replace = false, updateHistory = true } = {},
+  { updateHistory = true, replace = false } = {},
 ) {
   if (!Object.hasOwn(PAGE_TITLES, pageName)) {
-    throw new Error("LumiA: 指定された画面は存在しません。");
+    return false;
   }
 
-  // 学校認証／ゲスト利用が必要な画面を保護する。
-  if (PROTECTED_PAGES.has(pageName) && currentAuthMode === "none") {
-    currentAuthMode = "none";
-
-    const loginLoaded = await loadPage("login");
-
-    if (loginLoaded) {
-      // 保護画面のURLが履歴に残らないよう、必ずログインURLへ置き換える。
-      window.history.replaceState(
-        { page: "login" },
-        document.title,
-        createPageUrl("login"),
-      );
-    }
-
+  // 保護ページは学校認証またはゲスト利用のみ許可
+  if (
+    PROTECTED_PAGES.has(pageName) &&
+    currentAuthMode !== "school" &&
+    currentAuthMode !== "guest"
+  ) {
+    await showLogin();
     return false;
   }
 
@@ -591,11 +576,16 @@ async function navigateTo(
   return true;
 }
 
+// ==================================================
+// 11. ログイン・ホーム画面
+// ==================================================
+
 /**
  * ログイン画面を表示する。
  */
-async function showLogin({ replaceHistory = true } = {}) {
+async function showLogin() {
   currentAuthMode = "none";
+  clearSchoolProfile();
 
   const loaded = await loadPage("login");
 
@@ -618,6 +608,10 @@ async function showLogin({ replaceHistory = true } = {}) {
 async function showHome({ authMode } = {}) {
   if (authMode === "school" || authMode === "guest") {
     currentAuthMode = authMode;
+
+    if (authMode === "guest") {
+      clearSchoolProfile();
+    }
   }
 
   return navigateTo("home");
@@ -739,6 +733,8 @@ async function handleLogout(button) {
   // OIDC側への移動に失敗した場合や、ブラウザーの戻る操作でも
   // 認証済み画面を再表示しないよう、先に状態と質問データを消去する。
   currentAuthMode = "none";
+  clearSchoolProfile();
+  renderSchoolProfile();
   sessionStorage.removeItem(QUESTION_STORAGE_KEY);
 
   try {
@@ -858,6 +854,8 @@ window.addEventListener("popstate", () => {
 
 window.addEventListener("school-auth-expired", () => {
   currentAuthMode = "none";
+  clearSchoolProfile();
+  renderSchoolProfile();
   sessionStorage.removeItem(QUESTION_STORAGE_KEY);
 
   showLogin().catch((error) => {
@@ -879,6 +877,8 @@ window.LumiaApp = {
   getCurrentPage: () => currentPage,
 
   getAuthMode: () => currentAuthMode,
+
+  getSchoolProfile: () => currentSchoolProfile,
 };
 
 // ==================================================
@@ -943,9 +943,10 @@ async function handleAuthCallback() {
     }
 
     // --------------------------------------------------
-    // 3. ホーム画面へ移動
+    // 3. 学校認証プロフィールを保持してホーム画面へ移動
     // --------------------------------------------------
 
+    setSchoolProfile(user);
     currentAuthMode = "school";
 
     await showHome({
@@ -953,6 +954,7 @@ async function handleAuthCallback() {
     });
   } catch (error) {
     currentAuthMode = "none";
+    clearSchoolProfile();
 
     console.error("LumiA: 学校共通認証の処理に失敗しました。", {
       name: error?.name || "Error",
@@ -977,6 +979,7 @@ async function startApp() {
   // リロード後はメモリ内の認証情報が存在しないため、
   // 保護画面ではなくログイン画面へ戻す。
   currentAuthMode = "none";
+  clearSchoolProfile();
 
   const requestedPage = getPageNameFromLocation();
 

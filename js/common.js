@@ -2,31 +2,24 @@
 ==================================================
 LumiA
 ファイル名：common.js
-バージョン：2.0
+バージョン：2.2
 
 【ファイル概要】
-LumiA Webアプリ全体で共通して使用するJavaScript。
+LumiA全体で使用する共通UIの初期化と管理を行う。
 
 【主な役割】
-・スマートフォン用ハンバーガーメニュー
-・サイドメニューの開閉
-・キーボード操作への対応
-・レスポンシブ対応
-・SPA画面切り替え後の共通UI初期化
+・共通メニューの初期化
+・メニューの開閉制御
+・メニューのレスポンシブ対応
+・SPA画面切り替え後の共通UI再初期化
+・アクセシビリティ対応
 
-【関連ファイル】
-・js/app.js
-・pages/home.html
-・pages/about.html
-・pages/faq.html
-・pages/howto.html
-・pages/history.html
-
-【注意】
-・特定画面だけで使用する処理は各機能専用JavaScriptへ記述する。
-・画面切り替え後はapp.jsから初期化関数を呼び出す。
-・同じ画面へのイベントの重複登録を防止する。
-・既存のメニュー操作とデザインを維持する。
+【認証ユーザー表示について】
+・学校認証ユーザーのプロフィール管理はapp.jsが担当する。
+・プロフィールの描画もapp.jsが担当する。
+・common.jsではプロフィール情報を保持しない。
+・common.cssのlumia-school-profileスタイルを使用する。
+・ログアウト時のプロフィール削除はapp.jsが担当する。
 
 ==================================================
 */
@@ -40,14 +33,14 @@ LumiA Webアプリ全体で共通して使用するJavaScript。
 
   const MENU_BREAKPOINT = 600;
 
-  // 初期化済みボタンを管理
+  // 初期化済みメニューを管理
   const initializedMenus = new WeakSet();
 
-  // 現在のイベント管理
+  // メニューイベント管理
   let activeController = null;
 
   // ==================================================
-  // 2. 初期化
+  // 2. 共通UI初期化
   // ==================================================
 
   function initializeCommonUI() {
@@ -55,23 +48,17 @@ LumiA Webアプリ全体で共通して使用するJavaScript。
     const sideMenu = document.getElementById("side-menu");
     const menuOverlay = document.getElementById("menu-overlay");
 
-    /*
-     * ハンバーガーメニューがないページでは
-     * 何もしない。
-     */
-
+    // メニュー要素が存在しない画面では終了
     if (!menuToggle || !sideMenu || !menuOverlay) {
       return;
     }
 
-    // 二重初期化を防止
+    // 同じメニューへの二重初期化を防止
     if (initializedMenus.has(menuToggle)) {
       return;
     }
 
-    initializedMenus.add(menuToggle);
-
-    // 以前の画面のイベントを解除
+    // 前回のイベント管理を解除
     if (activeController) {
       activeController.abort();
     }
@@ -80,17 +67,20 @@ LumiA Webアプリ全体で共通して使用するJavaScript。
 
     const signal = activeController.signal;
 
-    // メニューとボタンの関連付け
+    // アクセシビリティ設定
     menuToggle.setAttribute("aria-controls", "side-menu");
 
-    // 初期状態を統一
+    // 初期状態を設定
     initializeMenuState(menuToggle, sideMenu, menuOverlay);
 
-    // メニュー操作を設定
+    // メニューイベントを設定
     setupMenuEvents(menuToggle, sideMenu, menuOverlay, signal);
 
-    // 画面サイズ変更への対応
+    // レスポンシブ対応
     setupResponsiveMenu(menuToggle, sideMenu, menuOverlay, signal);
+
+    // 初期化済みとして登録
+    initializedMenus.add(menuToggle);
   }
 
   // ==================================================
@@ -105,11 +95,9 @@ LumiA Webアプリ全体で共通して使用するJavaScript。
     document.body.classList.remove("is-menu-open");
 
     menuToggle.setAttribute("aria-expanded", "false");
-
     menuToggle.setAttribute("aria-label", "メニューを開く");
 
     sideMenu.setAttribute("aria-hidden", "true");
-
     menuOverlay.setAttribute("aria-hidden", "true");
   }
 
@@ -129,14 +117,12 @@ LumiA Webアプリ全体で共通して使用するJavaScript。
     document.body.classList.add("is-menu-open");
 
     menuToggle.setAttribute("aria-expanded", "true");
-
     menuToggle.setAttribute("aria-label", "メニューを閉じる");
 
     sideMenu.setAttribute("aria-hidden", "false");
-
     menuOverlay.setAttribute("aria-hidden", "false");
 
-    // メニュー内の最初のリンクにフォーカス
+    // 最初のメニューリンクへフォーカス
     const firstMenuLink = sideMenu.querySelector("a[href]");
 
     if (firstMenuLink) {
@@ -162,21 +148,19 @@ LumiA Webアプリ全体で共通して使用するJavaScript。
     document.body.classList.remove("is-menu-open");
 
     menuToggle.setAttribute("aria-expanded", "false");
-
     menuToggle.setAttribute("aria-label", "メニューを開く");
 
     sideMenu.setAttribute("aria-hidden", "true");
-
     menuOverlay.setAttribute("aria-hidden", "true");
 
-    // 必要な場合のみボタンへフォーカスを戻す
+    // 必要に応じてメニューボタンへフォーカスを戻す
     if (restoreFocus) {
       menuToggle.focus();
     }
   }
 
   // ==================================================
-  // 6. メニューの開閉切り替え
+  // 6. メニューの開閉
   // ==================================================
 
   function toggleMenu(menuToggle, sideMenu, menuOverlay) {
@@ -188,14 +172,11 @@ LumiA Webアプリ全体で共通して使用するJavaScript。
   }
 
   // ==================================================
-  // 7. メニューイベント設定
+  // 7. メニューイベント
   // ==================================================
 
   function setupMenuEvents(menuToggle, sideMenu, menuOverlay, signal) {
-    // ----------------------------------------------
-    // ハンバーガーボタン
-    // ----------------------------------------------
-
+    // メニューボタン
     menuToggle.addEventListener(
       "click",
       () => {
@@ -204,10 +185,7 @@ LumiA Webアプリ全体で共通して使用するJavaScript。
       { signal },
     );
 
-    // ----------------------------------------------
-    // 背景をクリックして閉じる
-    // ----------------------------------------------
-
+    // オーバーレイをクリックして閉じる
     menuOverlay.addEventListener(
       "click",
       () => {
@@ -216,10 +194,7 @@ LumiA Webアプリ全体で共通して使用するJavaScript。
       { signal },
     );
 
-    // ----------------------------------------------
-    // メニュー項目をクリックしたら閉じる
-    // ----------------------------------------------
-
+    // メニュー内のリンクをクリックしたら閉じる
     sideMenu.addEventListener(
       "click",
       (event) => {
@@ -234,10 +209,7 @@ LumiA Webアプリ全体で共通して使用するJavaScript。
       { signal },
     );
 
-    // ----------------------------------------------
-    // Escキーで閉じる
-    // ----------------------------------------------
-
+    // Escapeキーで閉じる
     document.addEventListener(
       "keydown",
       (event) => {
@@ -258,18 +230,28 @@ LumiA Webアプリ全体で共通して使用するJavaScript。
       `(min-width: ${MENU_BREAKPOINT + 1}px)`,
     );
 
+    // PC表示へ切り替わった場合はメニューを閉じる
     const handleBreakpointChange = (event) => {
       if (event.matches && sideMenu.classList.contains("is-open")) {
         closeMenu(menuToggle, sideMenu, menuOverlay);
       }
     };
 
-    // 画面幅の変化を監視
+    // 新しいブラウザー
     if (typeof mediaQuery.addEventListener === "function") {
       mediaQuery.addEventListener("change", handleBreakpointChange, { signal });
     } else {
-      // 古いブラウザ向け
+      // 古いブラウザー向け
       mediaQuery.addListener(handleBreakpointChange);
+
+      // AbortControllerによる解除に対応
+      signal.addEventListener(
+        "abort",
+        () => {
+          mediaQuery.removeListener(handleBreakpointChange);
+        },
+        { once: true },
+      );
     }
   }
 
@@ -277,6 +259,7 @@ LumiA Webアプリ全体で共通して使用するJavaScript。
   // 9. 外部公開
   // ==================================================
 
+  // app.jsから共通UIを初期化できるようにする
   window.LumiaInitializeCommonUI = initializeCommonUI;
 
   // ==================================================

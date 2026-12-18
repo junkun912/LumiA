@@ -875,3 +875,71 @@ select:focus-visible {
     animation: none !important;
   }
 }
+
+/* ==================================================
+   20. 学校認証ユーザー表示
+================================================== */
+
+.lumia-school-profile {
+  position: fixed;
+  z-index: 1000;
+  top: 14px;
+  left: 18px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  max-width: min(340px, calc(100vw - 36px));
+  padding: 6px 11px 6px 13px;
+
+  color: var(--lumia-text);
+  background: rgb(255 252 245 / 88%);
+  border: 1px solid var(--lumia-border-gold);
+  border-radius: 999px;
+  box-shadow: 0 2px 9px rgb(81 69 55 / 7%);
+
+  font-size: 0.78rem;
+  line-height: 1.35;
+  letter-spacing: 0.025em;
+
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.lumia-school-profile__name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--lumia-navy);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lumia-school-profile__role {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  color: var(--lumia-text-heading);
+  background: rgb(184 135 67 / 10%);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .lumia-school-profile {
+    top: 10px;
+    left: 10px;
+    gap: 7px;
+    max-width: calc(100vw - 20px);
+    padding: 5px 9px 5px 11px;
+    font-size: 0.72rem;
+  }
+
+  .lumia-school-profile__role {
+    padding: 2px 6px;
+    font-size: 0.66rem;
+  }
+}
